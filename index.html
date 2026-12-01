@@ -1,968 +1,4190 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>SAGRADO 🙏 — Gestão Financeira Igreja</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#12152b">
+  <meta name="description" content="Controle financeiro da igreja: lançamentos diários, depósitos e totais mensais.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SAGRADO">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <title>SAGRADO 🙏</title>
   <style>
-    :root{
-      --bg:#0f1112;
-      --card:#17181a;
-      --muted:#9aa0a6;
-      --accent-2:#1f8fb0;
-      --danger:#e55353;
-      --success:#2ecc71;
-      --radius:12px;
-      font-family: Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial;
-      color-scheme: dark;
-    }
-    *{box-sizing:border-box}
-    body{
-      margin:0;
-      background:linear-gradient(180deg,#0b0c0d 0%, #0f1112 100%);
-      color:#e6eef1;
-      min-height:100vh;
-      display:flex;
-      flex-direction:column;
-      gap:16px;
-      padding:18px;
-    }
-    header{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:12px;
-    }
-    header h1{
-      margin:0;
-      font-size:28px;
-      letter-spacing:-0.5px;
-      font-weight:900;
-    }
-    main{ flex:1; display:grid; gap:18px; }
-    .container{ display:grid; gap:16px; }
-    @media (min-width:900px){
-      body{ padding:28px; }
-      .container{ grid-template-columns: 1fr 420px; align-items:start; }
-      .fullwidth{ grid-column: 1 / -1; }
-    }
-    @media (max-width:899px){
-      header h1{ font-size:22px; }
-    }
+:root {
+  color-scheme: dark;
+  --font-display: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI Variable Display", system-ui, -apple-system, sans-serif;
+  --font-body: system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
 
-    .card{
-      background:var(--card);
-      border-radius:var(--radius);
-      padding:14px;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.6);
-      border:1px solid rgba(255,255,255,0.02);
-    }
-    label.section-title{
-      display:flex;
-      align-items:center;
-      gap:8px;
-      font-weight:900;
-      color:#fff;
-      margin-bottom:10px;
-      font-size:18px;
-    }
-    .field{ display:flex; flex-direction:column; gap:6px; margin-bottom:10px; }
-    .input, select{
-      background:transparent;
-      border:1px solid rgba(255,255,255,0.06);
-      padding:12px 14px;
-      border-radius:9px;
-      color:#e9f7f9;
-      font-size:15px;
-      outline:none;
-    }
-    .input::placeholder{ color:#6d7276; }
-    .grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-    @media (max-width:899px){ .grid-2{ grid-template-columns:1fr; } }
+  --bg: #12152b;
+  --bg-glow: rgba(139, 124, 255, 0.16);
+  --surface: #1a1e3a;
+  --surface-2: #222748;
+  --surface-3: #2b3157;
+  --line: rgba(226, 229, 255, 0.08);
+  --line-strong: rgba(226, 229, 255, 0.16);
+  --text: #eef0fa;
+  --muted: #9ea3c4;
+  --primary: #9c8fff;
+  --primary-fill: #6e5cf0;
+  --primary-soft: rgba(139, 124, 255, 0.16);
+  --gold: #eebd55;
+  --gold-soft: rgba(238, 189, 85, 0.07);
+  --gold-glow: linear-gradient(135deg, rgba(238, 189, 85, 0.16) 0%, rgba(238, 189, 85, 0.02) 70%);
+  --gold-line: rgba(238, 189, 85, 0.3);
+  --success: #4fd1a5;
+  --danger: #ff7a8e;
+  --danger-soft: rgba(255, 122, 142, 0.12);
+  --nav-bg: rgba(26, 30, 58, 0.82);
+  --toast-bg: #eef0fa;
+  --toast-text: #1a1d3a;
+  --bar-idle: rgba(158, 163, 196, 0.16);
+  --bar-active: linear-gradient(180deg, #ab9fff 0%, #6e5cf0 100%);
+  --bar-selected: linear-gradient(180deg, #f6d27e 0%, #d99e2b 100%);
+  --shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.6);
+  --shadow-nav: 0 20px 50px -14px rgba(0, 0, 0, 0.65);
 
-    .big-total{
-      background:var(--success);
-      color:#043018;
-      padding:16px;
-      border-radius:10px;
-      font-weight:950;
-      font-size:18px;
-    }
+  --r-xl: 24px;
+  --r-lg: 18px;
+  --r-md: 14px;
+  --r-sm: 11px;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+}
 
-    .btn{
-      display:inline-flex;
-      align-items:center;
-      gap:8px;
-      border:none;
-      padding:10px 12px;
-      border-radius:10px;
-      font-weight:900;
-      cursor:pointer;
-    }
-    .btn-primary{ background:var(--accent-2); color:#fff; }
-    .btn-danger{ background:var(--danger); color:#fff; }
-    .btn-ghost{ background:transparent; color:var(--muted); border:1px solid rgba(255,255,255,0.03); }
+body[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f3f4fa;
+  --bg-glow: rgba(84, 67, 214, 0.08);
+  --surface: #ffffff;
+  --surface-2: #f2f3f9;
+  --surface-3: #e8eaf4;
+  --line: #e4e6f1;
+  --line-strong: #d2d5e6;
+  --text: #1a1d3a;
+  --muted: #5d6285;
+  --primary: #5443d6;
+  --primary-fill: #5443d6;
+  --primary-soft: rgba(84, 67, 214, 0.09);
+  --gold: #9a6c0b;
+  --gold-soft: rgba(242, 194, 91, 0.16);
+  --gold-glow: linear-gradient(135deg, rgba(242, 194, 91, 0.26) 0%, rgba(242, 194, 91, 0.08) 70%);
+  --gold-line: rgba(168, 119, 15, 0.24);
+  --success: #138a63;
+  --danger: #c9334f;
+  --danger-soft: rgba(201, 51, 79, 0.08);
+  --nav-bg: rgba(255, 255, 255, 0.86);
+  --toast-bg: #1a1d3a;
+  --toast-text: #f3f4fa;
+  --bar-idle: #e4e6f1;
+  --bar-active: linear-gradient(180deg, #8475f2 0%, #5443d6 100%);
+  --bar-selected: linear-gradient(180deg, #f2c25b 0%, #c98f1c 100%);
+  --shadow: 0 14px 34px -22px rgba(26, 29, 58, 0.3);
+  --shadow-nav: 0 18px 40px -16px rgba(26, 29, 58, 0.32);
+}
 
-    .tabs{ position:sticky; bottom:0; margin-top:auto; }
-    .tabbar{
-      display:flex; gap:8px; width:100%;
-      justify-content:space-around;
-      padding:10px 6px;
-      border-radius:10px;
-      backdrop-filter: blur(4px);
-    }
-    .tabbar button{
-      background:transparent;
-      color:var(--muted);
-      border:none;
-      padding:8px 12px;
-      border-radius:8px;
-      font-weight:900;
-      cursor:pointer;
-    }
-    .tabbar button.active{
-      color:#fff;
-      box-shadow:0 4px 14px rgba(0,0,0,0.5);
-      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
-      border:1px solid rgba(255,255,255,0.03);
-    }
+/* ---------- Base ---------- */
 
-    /* Home */
-    .menu-item{
-      display:flex; align-items:center; gap:12px;
-      padding:14px; border-radius:12px;
-      border:1px solid rgba(255,255,255,0.04);
-      background:linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.008));
-      cursor:pointer; user-select:none;
-    }
-    .menu-item:hover{ border-color: rgba(255,255,255,0.08); }
-    .menu-icon{
-      width:34px;height:34px;border-radius:10px;
-      display:flex;align-items:center;justify-content:center;
-      background:rgba(255,255,255,0.04);
-      font-size:18px;
-    }
-    .menu-title{ font-weight:950; }
-    .menu-sub{ color:var(--muted); font-size:13px; margin-top:2px; }
+* {
+  box-sizing: border-box;
+}
 
-    .note{
-      background:var(--accent-2);
-      color:#022e37;
-      padding:12px;
-      border-radius:10px;
-      font-size:13px;
-    }
-    .muted{ color:var(--muted); font-size:13px; }
-    .small{ font-size:13px; color:var(--muted); }
-    .empty{ text-align:center; color:var(--muted); padding:30px 10px; }
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
 
-    .entry{
-      border-radius:10px;
-      padding:12px;
-      display:flex;
-      gap:12px;
-      align-items:flex-start;
-      justify-content:space-between;
-      background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));
-      border:1px solid rgba(255,255,255,0.02);
-    }
-    .entry .actions{ display:flex; gap:8px; flex-wrap:wrap; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  background:
+    radial-gradient(110% 55% at 50% -12%, var(--bg-glow), transparent 62%),
+    var(--bg);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
 
-    .provision-row{ display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
-    .provision-card{
-      flex:1; min-width:220px;
-      padding:12px; border-radius:10px;
-      background:linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.01));
-      border:1px solid rgba(255,255,255,0.02);
-    }
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
 
-    /* Totals UI */
-    .totals-controls{
-      display:flex; gap:10px; flex-wrap:wrap; align-items:end;
-      margin-bottom:10px;
-    }
-    .pill{
-      padding:10px 12px;
-      border-radius:10px;
-      border:1px solid rgba(255,255,255,0.03);
-      background:linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.008));
-    }
-    .days-list{
-      display:flex; flex-direction:column; gap:8px;
-      max-height:420px; overflow:auto; padding-right:4px;
-    }
-    .day-row{
-      display:flex; align-items:center; justify-content:space-between; gap:10px;
-      padding:10px 12px; border-radius:10px;
-      border:1px solid rgba(255,255,255,0.02);
-      background:linear-gradient(180deg, rgba(255,255,255,0.012), rgba(255,255,255,0.006));
-      cursor:pointer;
-    }
-    .day-row:hover{ border-color: rgba(255,255,255,0.06); }
-    .day-row.active{ border-color: rgba(31,143,176,0.7); box-shadow: 0 0 0 1px rgba(31,143,176,0.25) inset; }
-    
-    /* Gráfico */
-    .chart-container {
-      display: flex; gap: 4px; height: 120px; align-items: flex-end; margin-top: 10px;
-      padding-top: 20px;
-    }
-    .chart-bar {
-      flex: 1; min-width: 6px; border-radius: 4px 4px 0 0;
-      transition: height 0.3s ease;
-    }
-  </style>
-</head>
-<body>
+button {
+  cursor: pointer;
+}
 
-<header>
-  <h1>SAGRADO 🙏</h1>
-  <div class="muted">Gestão Financeira · Igreja</div>
-</header>
+input,
+select,
+button {
+  max-width: 100%;
+}
 
-<main class="container">
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
 
-  <section class="card fullwidth" id="panel-home">
-    <div style="font-size:34px;font-weight:950;margin-bottom:8px">Bem-vindo</div>
-    <div class="muted" style="margin-bottom:14px">Funcionalidades Principais</div>
+.hidden {
+  display: none !important;
+}
 
-    <div style="display:flex;flex-direction:column;gap:10px">
-      <div class="menu-item" onclick="goTab('launch')">
-        <div class="menu-icon">📝</div>
-        <div style="flex:1">
-          <div class="menu-title">Lançamento Diário</div>
-          <div class="menu-sub">Registre movimentações financeiras e informações da igreja</div>
-        </div>
-      </div>
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
 
-      <div class="menu-item" onclick="goTab('provisioned')">
-        <div class="menu-icon">💰</div>
-        <div style="flex:1">
-          <div class="menu-title">Depósito Provisionado</div>
-          <div class="menu-sub">Visualize Total da semana atual (Seg–Qua / Qui–Dom)</div>
-        </div>
-      </div>
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
 
-      <div class="menu-item" onclick="goTab('history')">
-        <div class="menu-icon">📜</div>
-        <div style="flex:1">
-          <div class="menu-title">Histórico</div>
-          <div class="menu-sub">Consulte registros anteriores com filtros</div>
-        </div>
-      </div>
+strong,
+b {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
 
-      <div class="menu-item" onclick="goTab('totals')">
-        <div class="menu-icon">📊</div>
-        <div style="flex:1">
-          <div class="menu-title">Total Mensais</div>
-          <div class="menu-sub">Escolha mês/ano, veja dias, gráficos e total do mês</div>
-        </div>
-      </div>
-    </div>
+svg {
+  display: block;
+  flex: none;
+}
 
-    <div style="margin-top:14px" class="note">
-      ℹ️ Sobre este aplicativo<br/>
-      Sistema de controle financeiro para igrejas. Registre lançamentos diários, acompanhe provisionados e visualize relatórios mensais.
-    </div>
-  </section>
+/* ---------- Layout ---------- */
 
-  <section class="card fullwidth" id="panel-launch" style="display:none">
-    <label class="section-title">🔷 Lançamento Diário</label>
+.app-shell {
+  width: min(1080px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: calc(18px + env(safe-area-inset-top, 0px)) 0 140px;
+}
 
-    <div style="display:flex;gap:12px;flex-wrap:wrap">
-      <div style="flex:1;min-width:220px">
-        <div class="field">
-          <label class="small">Igreja *</label>
-          <input id="igreja" class="input" type="text" placeholder="Nome da Igreja" />
-        </div>
+.main-content {
+  margin-top: 22px;
+  min-width: 0;
+}
 
-        <div class="field">
-          <label class="small">Data *</label>
-          <input id="data" class="input" type="date" />
-        </div>
+.stack {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
 
-        <div class="field">
-          <label class="small">Dia da Semana (automático)</label>
-          <select id="diaSemana" class="input" disabled>
-            <option value="">Selecione uma data</option>
-            <option>Segunda</option>
-            <option>Terça</option>
-            <option>Quarta</option>
-            <option>Quinta</option>
-            <option>Sexta</option>
-            <option>Sábado</option>
-            <option>Domingo</option>
-          </select>
-        </div>
+.hero,
+.hero-metrics,
+.card-grid,
+.report-grid,
+.field-grid,
+.metric,
+.section-card,
+.deposit-card,
+.history-card,
+.detail-card,
+.group-card,
+.deposit-source-item,
+.summary-grid,
+.summary-chip {
+  min-width: 0;
+}
 
-        <div class="muted">O Dia da Semana é preenchido automaticamente pela Data.</div>
-      </div>
+.surface {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
 
-      <div style="flex:1;min-width:220px">
-        <label class="section-title" style="font-size:16px">🔷 Movimentações Financeiras</label>
-        <div class="field">
-          <label class="small">Depósito</label>
-          <input id="deposito" class="input" type="number" step="0.01" min="0" placeholder="0" />
-        </div>
-        <div class="field">
-          <label class="small">DP Provisionado</label>
-          <input id="dp" class="input" type="number" step="0.01" min="0" placeholder="0" />
-        </div>
-        <div class="field">
-          <label class="small">App</label>
-          <input id="appField" class="input" type="number" step="0.01" min="0" placeholder="0" />
-        </div>
-        <div class="grid-2">
-          <div class="field">
-            <label class="small">Débito</label>
-            <input id="debito" class="input" type="number" step="0.01" min="0" placeholder="0" />
-          </div>
-          <div class="field">
-            <label class="small">Crédito</label>
-            <input id="credito" class="input" type="number" step="0.01" min="0" placeholder="0" />
-          </div>
-        </div>
-        <div class="field">
-          <label class="small">Boletos</label>
-          <input id="boletos" class="input" type="number" step="0.01" min="0" placeholder="0" />
-        </div>
-      </div>
-    </div>
+.tab-panel {
+  display: none;
+}
 
-    <div style="margin-top:12px" class="card">
-      <label class="section-title">📍 Informativo</label>
-      <div class="grid-2">
-        <div class="field"><label class="small">Folha</label><input id="folha" class="input info-calc" type="number" placeholder="0" /></div>
-        <div class="field"><label class="small">OF EBI</label><input id="ofEbi" class="input info-calc" type="number" placeholder="0" /></div>
-        <div class="field"><label class="small">Jornal EBI</label><input id="jornal" class="input info-calc" type="number" placeholder="0" /></div>
-        <div class="field"><label class="small">OF FJU</label><input id="ofFju" class="input info-calc" type="number" placeholder="0" /></div>
-        <div class="field"><label class="small">Bíblia</label><input id="biblia" class="input info-calc" type="number" placeholder="0" /></div>
-        <div class="field"><label class="small">Literatura</label><input id="literatura" class="input info-calc" type="number" placeholder="0" /></div>
-        <div style="grid-column:1/-1" class="field"><label class="small">Crachá</label><input id="cracha" class="input info-calc" type="number" placeholder="0" /></div>
-      </div>
-    </div>
+.tab-panel.active {
+  display: block;
+  animation: panel-enter 320ms var(--ease);
+}
 
-    <div style="margin-top:12px" class="big-total" id="totalDia">Total do Dia: R$ 0,00</div>
+@keyframes panel-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 
-    <div style="margin-top:12px" class="card">
-      <label class="section-title">📍 Horários Reuniões</label>
-      <div class="grid-2">
-        <div class="field"><label class="small">08h</label><input id="h08" class="input" type="number" placeholder="0" /></div>
-        <div class="field"><label class="small">10h</label><input id="h10" class="input" type="number" placeholder="0" /></div>
-        <div class="field"><label class="small">12h</label><input id="h12" class="input" type="number" placeholder="0" /></div>
-        <div class="field"><label class="small">15h</label><input id="h15" class="input" type="number" placeholder="0" /></div>
-        <div class="field"><label class="small">19h</label><input id="h19" class="input" type="number" placeholder="0" /></div>
-        <div class="field"><label class="small">19:30h</label><input id="h1930" class="input" type="number" placeholder="0" /></div>
-      </div>
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
 
-      <div style="margin-top:12px" id="totalReunioes" class="note">Total de Reuniões: 0</div>
+/* ---------- Header ---------- */
 
-      <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
-        <button id="saveBtn" class="btn btn-primary">💾 Salvar Dia</button>
-        <button id="clearBtn" class="btn btn-ghost">❌ Limpar</button>
-        <button id="deleteAllBtn" class="btn btn-danger">🗑️ Excluir Todos</button>
-      </div>
-    </div>
-  </section>
+.app-header.surface {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 2px 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
 
-  <section class="card fullwidth" id="panel-provisionado" style="display:none">
-    <label class="section-title">📍 Depósito Provisionado (Semana Atual)</label>
+.app-header h1 {
+  font-size: clamp(1.7rem, 4vw, 2.2rem);
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
 
-    <div class="muted">
-      ✅ Exibindo automaticamente os valores da semana em curso.<br/>
-      Esta tela soma os <b>valores total do dia (Total do Dia)</b> na semana, agrupando por “Dia da Semana”.
-    </div>
+.app-header .subtitle {
+  margin-top: 6px;
+  max-width: 56ch;
+  font-size: 0.92rem;
+}
 
-    <div style="margin-top:10px" class="provision-row">
-      <div class="provision-card">
-        <div class="small">Total Provisionado (Segunda a Quarta)</div>
-        <div style="font-weight:950;font-size:22px;margin-top:6px" id="sumMonWed">R$ 0,00</div>
-        <div class="muted">Somatório da semana: Segunda + Terça + Quarta</div>
-      </div>
+.eyebrow {
+  margin: 0 0 6px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--primary);
+}
 
-      <div class="provision-card">
-        <div class="small">Total Provisionado (Quinta a Domingo)</div>
-        <div style="font-weight:950;font-size:22px;margin-top:6px" id="sumThuSun">R$ 0,00</div>
-        <div class="muted">Somatório da semana: Quinta + Sexta + Sábado + Domingo</div>
-      </div>
-    </div>
+.subtitle,
+.hero-copy,
+.section-head p,
+.empty-state p,
+.nav-card p,
+.info-note p {
+  color: var(--muted);
+  line-height: 1.55;
+}
 
-    <div style="margin-top:12px" class="note" id="provisionMeta">Semana: —</div>
-  </section>
+#themeToggle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px 0 11px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
 
-  <section class="card fullwidth" id="panel-historico" style="display:none">
-    <label class="section-title">📜 Histórico</label>
+#themeToggle svg {
+  width: 18px;
+  height: 18px;
+  color: var(--gold);
+}
 
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-      <select id="histIgreja" class="input" style="flex:1;min-width:130px">
-        <option value="">Todas as Igrejas</option>
-      </select>
-      <input id="histDate" type="date" class="input" style="flex:1;min-width:130px" />
-      <button id="applyFilter" class="btn btn-ghost">🔎 Filtrar</button>
-      <button id="clearFilter" class="btn btn-ghost">Limpar Filtro</button>
-    </div>
+/* ---------- Headings ---------- */
 
-    <div id="historyList" style="display:flex;flex-direction:column;gap:8px;min-height:120px">
-      <div class="empty">Nenhum lançamento encontrado. Salve um dia para aparecer aqui.</div>
-    </div>
-  </section>
+h2 {
+  font-size: clamp(1.4rem, 3.2vw, 1.85rem);
+}
 
-  <section class="card fullwidth" id="panel-total" style="display:none">
-    <label class="section-title">Total (Dinâmico)</label>
+h3 {
+  font-size: 1.08rem;
+}
 
-    <div class="totals-controls">
-      <div class="field" style="min-width:160px">
-        <label class="small">Ano</label>
-        <select id="selYear" class="input"></select>
-      </div>
+h4 {
+  font-size: 1rem;
+}
 
-      <div class="field" style="min-width:180px">
-        <label class="small">Mês</label>
-        <select id="selMonth" class="input">
-          <option value="01">Janeiro</option><option value="02">Fevereiro</option><option value="03">Março</option>
-          <option value="04">Abril</option><option value="05">Maio</option><option value="06">Junho</option>
-          <option value="07">Julho</option><option value="08">Agosto</option><option value="09">Setembro</option>
-          <option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option>
-        </select>
-      </div>
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
 
-      <button id="btnApplyTotals" class="btn btn-ghost">Atualizar</button>
-    </div>
+.section-head.compact {
+  align-items: flex-start;
+  margin-bottom: 18px;
+}
 
-    <div class="pill" style="margin-bottom:10px">
-      <div class="small">Total do mês selecionado</div>
-      <div style="font-size:22px;font-weight:950;margin-top:4px" id="monthTotal">R$ 0,00</div>
-    </div>
+.section-head .eyebrow {
+  margin-bottom: 4px;
+  color: var(--primary);
+}
 
-    <div class="card" style="padding:12px; margin-bottom:12px;">
-      <div style="font-weight:950;">Evolução Diária</div>
-      <div class="small">Gráfico de desempenho do mês selecionado</div>
-      <div id="monthChart" class="chart-container">
-        </div>
-    </div>
+.section-head.compact p {
+  margin-top: 3px;
+  font-size: 0.92rem;
+}
 
-    <div style="display:grid;gap:12px;grid-template-columns:1fr;align-items:start">
-      <div class="card" style="padding:12px">
-        <div style="font-weight:950;margin-bottom:8px">Dias do mês</div>
-        <div id="daysList" class="days-list">
-          <div class="empty">Sem lançamentos para este mês.</div>
-        </div>
-      </div>
+.section-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
 
-      <div class="card" style="padding:12px">
-        <div style="font-weight:950;margin-bottom:8px">Detalhe do dia</div>
-        <div id="dayDetail" class="muted">Selecione um dia na lista para ver detalhes.</div>
-      </div>
-    </div>
-  </section>
+/* ---------- Lembrete de backup ---------- */
 
-</main>
+.backup-reminder {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  padding: 16px 18px;
+  border-radius: var(--r-xl);
+  background: var(--gold-glow), var(--surface);
+  border: 1px solid var(--gold-line);
+  box-shadow: var(--shadow);
+}
 
-<nav class="tabs">
-  <div class="tabbar" role="tablist" aria-label="Navegação">
-    <button id="tabHome" class="active">Início</button>
-    <button id="tabLaunch">Lançamento</button>
-    <button id="tabProvisioned">Provisionado</button>
-    <button id="tabHistory">Histórico</button>
-    <button id="tabTotals">Total</button>
-  </div>
-</nav>
+.backup-reminder-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: var(--gold-soft);
+  color: var(--gold);
+}
 
-<script>
-  const LS_KEY = 'igreja_finance_entries_v3';
-  const currency = new Intl.NumberFormat('pt-BR', { style:'currency', currency:'BRL' });
-  const $ = id => document.getElementById(id);
-  
-  // Garante que a data pega o dia de hoje corretamente no formato local YYYY-MM-DD
-  const todayISO = () => {
-    const d = new Date();
-    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+.backup-reminder-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.backup-reminder-copy strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+}
+
+.backup-reminder-copy p {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.backup-reminder-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 640px) {
+  .backup-reminder {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 16px;
+    border-radius: var(--r-lg);
+  }
+
+  .backup-reminder-actions {
+    grid-column: 1 / -1;
+  }
+
+  .backup-reminder-actions .btn {
+    flex: 1 1 0;
+  }
+}
+
+/* ---------- Home ---------- */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.95fr);
+  gap: 24px;
+  align-items: center;
+  padding: 28px;
+  border-radius: var(--r-xl);
+}
+
+.hero h2 {
+  font-size: clamp(1.35rem, 3vw, 1.8rem);
+  line-height: 1.15;
+  max-width: 22ch;
+}
+
+.hero-copy {
+  margin-top: 10px;
+  max-width: 46ch;
+}
+
+.hero-metrics {
+  display: grid;
+  gap: 10px;
+}
+
+.metric {
+  display: grid;
+  gap: 6px;
+  padding: 18px 20px;
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+
+.metric span {
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.metric strong {
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 4.6vw, 3rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: var(--gold);
+}
+
+.hero-metrics > .metric:first-child {
+  background: var(--gold-glow), var(--surface-2);
+  border-color: var(--gold-line);
+}
+
+.metric-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.metric-small {
+  padding: 14px 16px;
+}
+
+.metric-small span {
+  font-size: 0.82rem;
+}
+
+.metric-small strong {
+  font-size: clamp(1.1rem, 2.4vw, 1.35rem);
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+
+.card-grid,
+.report-grid,
+.field-grid {
+  display: grid;
+  gap: 14px;
+}
+
+.card-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+}
+
+#depositCards,
+.report-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+}
+
+.nav-card {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 20px;
+  border-radius: var(--r-xl);
+  text-align: left;
+  color: var(--text);
+  transition: border-color 180ms ease, background-color 180ms ease, transform 160ms var(--ease);
+}
+
+.nav-card:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+}
+
+.nav-card:active {
+  transform: scale(0.985);
+}
+
+.nav-card-tag {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.nav-card-tag svg {
+  width: 22px;
+  height: 22px;
+}
+
+.nav-card strong {
+  margin-top: 14px;
+  font-family: var(--font-display);
+  font-size: 1.06rem;
+  letter-spacing: -0.015em;
+}
+
+.nav-card p {
+  font-size: 0.9rem;
+}
+
+.info-note.surface {
+  padding: 18px 20px;
+  border-radius: var(--r-xl);
+  background: transparent;
+  border: 1px dashed var(--line-strong);
+  box-shadow: none;
+}
+
+.info-note strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.95rem;
+}
+
+.info-note p {
+  font-size: 0.92rem;
+  max-width: 80ch;
+}
+
+/* ---------- Sections & forms ---------- */
+
+.section-card,
+.total-card,
+.empty-state {
+  border-radius: var(--r-xl);
+}
+
+.section-card {
+  padding: 22px;
+}
+
+.field-grid-3 {
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+}
+
+.field-grid-4 {
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+}
+
+.field {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+
+.field span {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.field input,
+.field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 50px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background-color: var(--surface-2);
+  color: var(--text);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+.field input:hover,
+.field select:hover {
+  border-color: var(--line-strong);
+}
+
+.field input::placeholder {
+  color: var(--muted);
+  opacity: 0.7;
+}
+
+.field input:focus,
+.field select:focus {
+  outline: none;
+  border-color: var(--primary);
+  background-color: var(--surface);
+  box-shadow: 0 0 0 4px var(--primary-soft);
+}
+
+.field select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 42px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 21px) 52%,
+    calc(100% - 16px) 52%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+
+.field select:disabled {
+  opacity: 1;
+  color: var(--muted);
+  cursor: not-allowed;
+  background-image: none;
+  background-color: var(--surface-3);
+  border-style: dashed;
+}
+
+.total-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 20px 24px;
+}
+
+.total-card.surface {
+  background: var(--gold-glow), var(--surface);
+  border-color: var(--gold-line);
+}
+
+.total-card span {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.total-card strong {
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 4vw, 2.4rem);
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  color: var(--gold);
+}
+
+.total-inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.total-inline span {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.total-inline strong {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- Buttons ---------- */
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.section-card .button-row {
+  margin-top: 16px;
+}
+
+.button-row > * {
+  flex: 1 1 200px;
+}
+
+#launchForm .button-row > .btn.primary {
+  flex-basis: 100%;
+  min-height: 54px;
+  font-size: 1.02rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: var(--r-md);
+  border: 1px solid transparent;
+  font-size: 0.95rem;
+  font-weight: 650;
+  letter-spacing: -0.005em;
+  transition: background-color 160ms ease, border-color 160ms ease, filter 160ms ease, transform 140ms var(--ease);
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn:disabled,
+.btn:disabled:hover,
+.btn:disabled:active {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  filter: none;
+}
+
+.btn.primary {
+  background: var(--primary-fill);
+  color: #fff;
+  box-shadow: 0 10px 22px -12px var(--primary-fill);
+}
+
+.btn.primary:hover {
+  filter: brightness(1.08);
+}
+
+.btn.ghost {
+  background: var(--surface-2);
+  border-color: var(--line);
+  color: var(--text);
+}
+
+.btn.ghost:hover {
+  background: var(--surface-3);
+}
+
+.btn.danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.btn.danger:hover {
+  border-color: var(--danger);
+}
+
+.btn.small {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: var(--r-sm);
+  font-size: 0.88rem;
+}
+
+.backup-status {
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.backup-status strong {
+  color: var(--text);
+}
+
+/* ---------- Toast ---------- */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(100px + env(safe-area-inset-bottom, 0px));
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  max-width: min(520px, calc(100% - 32px));
+  padding: 12px 16px;
+  border-radius: var(--r-md);
+  background: var(--toast-bg);
+  color: var(--toast-text);
+  font-size: 0.92rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-nav);
+  transform: translateX(-50%);
+  animation: toast-in 280ms var(--ease);
+}
+
+.toast::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+}
+
+.toast.error::before {
+  background: var(--danger);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* ---------- Depósito ---------- */
+
+.deposit-card {
+  display: grid;
+  gap: 14px;
+  padding: 22px;
+  border-radius: var(--r-xl);
+}
+
+.deposit-card .deposit-title {
+  display: grid;
+  gap: 2px;
+}
+
+.deposit-card .deposit-title span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.deposit-card > strong {
+  font-family: var(--font-display);
+  font-size: 2.1rem;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+
+.deposit-highlight {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--r-lg);
+  background: var(--gold-glow), var(--surface-2);
+  border: 1px solid var(--gold-line);
+}
+
+.deposit-highlight span {
+  font-weight: 600;
+}
+
+.deposit-highlight b {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  color: var(--gold);
+}
+
+.deposit-sources {
+  display: grid;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.deposit-sources-label {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.deposit-sources-list {
+  display: grid;
+  gap: 8px;
+}
+
+.deposit-source-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+
+.deposit-source-copy {
+  display: grid;
+  gap: 2px;
+}
+
+.deposit-source-copy strong {
+  font-size: 0.98rem;
+}
+
+.deposit-source-copy span,
+.deposit-source-copy small,
+.deposit-source-empty {
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.deposit-source-empty {
+  margin: 0;
+}
+
+.deposit-month-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 14px 18px;
+  border-radius: var(--r-lg);
+  background: var(--primary-soft);
+}
+
+.deposit-month-summary span {
+  font-weight: 600;
+}
+
+.deposit-month-summary strong {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  color: var(--primary);
+}
+
+.deposit-month-list {
+  display: grid;
+  gap: 10px;
+}
+
+.deposit-month-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 16px;
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+
+.deposit-month-copy,
+.deposit-month-head,
+.deposit-month-chips {
+  display: grid;
+  gap: 8px;
+}
+
+.deposit-month-head {
+  gap: 0;
+}
+
+.deposit-month-head span {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.deposit-month-chips {
+  grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+}
+
+.deposit-archive-list,
+.deposit-archive-months {
+  display: grid;
+  gap: 10px;
+}
+
+.deposit-archive-year {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+
+.deposit-archive-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+  gap: 12px;
+  align-items: start;
+}
+
+.deposit-archive-head h4 {
+  font-size: 1.3rem;
+}
+
+.deposit-archive-head span {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.deposit-archive-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+  gap: 8px;
+}
+
+.deposit-archive-row {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.7fr) minmax(110px, 0.7fr) minmax(170px, 1fr) minmax(190px, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.deposit-archive-row span {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+/* ---------- Histórico & detalhes ---------- */
+
+.history-card {
+  padding: 16px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+
+.detail-card {
+  padding: 16px;
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+
+.group-card,
+#dayDetail {
+  display: grid;
+  gap: 12px;
+}
+
+.history-header,
+.detail-header,
+.group-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+}
+
+.history-header > strong,
+.detail-header > strong,
+.group-header > strong {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+  color: var(--gold);
+}
+
+.group-header > strong {
+  font-size: 1.5rem;
+}
+
+.history-meta,
+.detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 2px;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.summary-grid.compact-grid {
+  margin-top: 8px;
+}
+
+.summary-grid.compact-grid:empty {
+  display: none;
+}
+
+.summary-chip {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-strong);
+}
+
+.summary-chip span {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.summary-chip strong {
+  font-size: 0.98rem;
+}
+
+.summary-chip.full {
+  grid-column: 1 / -1;
+  border-color: var(--gold-line);
+  background: var(--gold-soft);
+}
+
+.summary-chip.full strong {
+  color: var(--gold);
+}
+
+.breakdown-subtitle {
+  margin-top: 18px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.breakdown-empty {
+  color: var(--muted);
+}
+
+#monthBreakdown > .summary-grid:first-child {
+  margin-top: 0;
+}
+
+.history-actions,
+.detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+/* ---------- Gráfico ---------- */
+
+.chart-shell {
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+
+.chart-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(16px, 1fr);
+  align-items: end;
+  gap: 8px;
+  min-width: 620px;
+  min-height: 228px;
+  padding: 12px 4px 0;
+}
+
+.chart-bar {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+}
+
+.chart-column {
+  width: 100%;
+  max-width: 30px;
+  min-height: 10px;
+  height: var(--bar-height);
+  border-radius: 8px 8px 4px 4px;
+  background: var(--bar-color);
+  transition: filter 160ms ease;
+}
+
+.chart-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-bar.clickable {
+  cursor: pointer;
+}
+
+.chart-bar.clickable:hover .chart-column {
+  filter: brightness(1.15);
+}
+
+.chart-bar.selected .chart-column {
+  background: var(--bar-selected);
+}
+
+.chart-bar.selected .chart-label {
+  color: var(--gold);
+}
+
+.chart-bar:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+/* ---------- Dias do mês ---------- */
+
+.day-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 12px;
+  align-items: center;
+  width: 100%;
+  padding: 13px 16px;
+  text-align: left;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.day-row:hover {
+  border-color: var(--line-strong);
+}
+
+.day-row.active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.day-row strong {
+  grid-column: 1;
+  font-size: 1rem;
+}
+
+.day-row span {
+  grid-column: 1;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.day-row small {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  color: var(--gold);
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+#monthDaysList {
+  gap: 8px;
+}
+
+/* ---------- Estados vazios ---------- */
+
+.empty-state {
+  padding: 28px 20px;
+  text-align: center;
+}
+
+.empty-state:not(.surface) {
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-lg);
+}
+
+.empty-state strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 1rem;
+}
+
+.empty-state p {
+  font-size: 0.92rem;
+  max-width: 48ch;
+  margin: 0 auto;
+}
+
+/* ---------- Navegação inferior ---------- */
+
+.bottom-nav.surface {
+  position: fixed;
+  left: 50%;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 30;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  width: min(560px, calc(100% - 24px));
+  padding: 6px;
+  border-radius: 22px;
+  background: var(--nav-bg);
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-nav);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  transform: translateX(-50%);
+}
+
+.nav-button {
+  display: grid;
+  gap: 3px;
+  justify-items: center;
+  align-content: center;
+  min-height: 58px;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--muted);
+  transition: color 160ms ease, background-color 160ms ease;
+}
+
+.nav-button span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 26px;
+}
+
+.nav-button svg {
+  width: 22px;
+  height: 22px;
+}
+
+.nav-button strong {
+  font-family: var(--font-body);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.nav-button:hover {
+  color: var(--text);
+}
+
+.nav-button.active {
+  background: var(--primary-soft);
+  color: var(--text);
+}
+
+.nav-button.active span {
+  color: var(--primary);
+}
+
+/* ---------- Responsivo ---------- */
+
+@media (max-width: 860px) {
+  .hero {
+    grid-template-columns: 1fr;
+    padding: 22px;
+  }
+
+  .hero h2 {
+    max-width: none;
+  }
+
+  .deposit-archive-head,
+  .deposit-month-item {
+    grid-template-columns: 1fr;
+  }
+
+  .deposit-month-item .btn {
+    justify-self: start;
+  }
+
+  .chart-grid {
+    min-width: max(100%, 560px);
+  }
+}
+
+@media (max-width: 640px) {
+  .app-shell {
+    width: calc(100% - 24px);
+    padding-top: calc(12px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(128px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .main-content {
+    margin-top: 16px;
+  }
+
+  .app-header.surface {
+    align-items: flex-start;
+  }
+
+  .app-header .subtitle {
+    font-size: 0.86rem;
+  }
+
+  .section-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .nav-card {
+    padding: 16px;
+    border-radius: var(--r-lg);
+  }
+
+  .nav-card strong {
+    margin-top: 10px;
+    font-size: 0.98rem;
+  }
+
+  .nav-card p {
+    font-size: 0.84rem;
+  }
+
+  .field-grid:has([data-money]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #depositCards,
+  .report-grid,
+  .deposit-archive-row {
+    grid-template-columns: 1fr;
+  }
+
+  .deposit-archive-row {
+    gap: 2px;
+  }
+
+  .section-card,
+  .deposit-card {
+    padding: 18px;
+    border-radius: var(--r-lg);
+  }
+
+  .total-card {
+    padding: 18px;
+    border-radius: var(--r-lg);
+  }
+
+  .deposit-month-summary {
+    flex-wrap: wrap;
+  }
+
+  .button-row > * {
+    flex: 1 1 calc(50% - 5px);
+  }
+
+  .bottom-nav.surface {
+    width: calc(100% - 16px);
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    border-radius: 20px;
+  }
+
+  .nav-button {
+    min-height: 56px;
+  }
+
+  .nav-button strong {
+    font-size: 0.68rem;
+  }
+
+  .chart-grid {
+    min-width: max(100%, 480px);
+    gap: 6px;
+  }
+
+  .toast {
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 380px) {
+  .card-grid {
+    grid-template-columns: 1fr;
+  }
+
+  #themeToggle span {
+    display: none;
+  }
+
+  #themeToggle {
+    padding: 0 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}
+</style>
+  <script>
+
+(() => {
+  const STORAGE_KEY = "igreja_finance_entries_v3";
+  const MIRROR_KEY = "igreja_finance_entries_v3_mirror_v1";
+  const BACKUP_KEY = "igreja_finance_entries_v3_backups_v1";
+  const RECOVERY_MAIN_KEY = "igreja_finance_entries_v3_recovery_main_v1";
+  const RECOVERY_BACKUPS_KEY = "igreja_finance_entries_v3_recovery_backups_v1";
+  const THEME_KEY = "sagrado_theme_v1";
+  const LAST_EXPORT_KEY = "sagrado_last_export_v1";
+  const LAST_CHANGE_KEY = "sagrado_last_change_v1";
+  const REMINDER_DAYS = 7;
+  const MONEY_MAX_DIGITS = 11;
+  const MAX_BACKUPS = 12;
+  const EXPORT_VERSION = 1;
+  const DAY_NAMES = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+  const MOVEMENT_FIELDS = ["deposito", "dp", "app", "debito", "credito", "boletos"];
+  const INFO_FIELDS = ["folha", "ofEbi", "jornal", "ofFju", "biblia", "literatura", "cracha"];
+  const MEETING_FIELDS = ["h08", "h10", "h12", "h15", "h19", "h1930"];
+  const MONTH_NAMES = [
+    "Janeiro",
+    "Fevereiro",
+    "Março",
+    "Abril",
+    "Maio",
+    "Junho",
+    "Julho",
+    "Agosto",
+    "Setembro",
+    "Outubro",
+    "Novembro",
+    "Dezembro"
+  ];
+
+  const bootMessages = [];
+  // "ui" precisa existir antes de loadEntries(), que pode emitir mensagens de recuperação.
+  const ui = {};
+  let toastTimer = null;
+  const INFO_LABELS = {
+    folha: "Folha",
+    ofEbi: "OF EBI",
+    jornal: "Jornal EBI",
+    ofFju: "OF FJU",
+    biblia: "Bíblia",
+    literatura: "Literatura",
+    cracha: "Crachá"
   };
-  
-  const formatCur = v => currency.format(Number((v||0).toFixed(2)));
-  const readNumber = (id) => {
-    const v = parseFloat($(id).value);
-    return Number.isFinite(v) ? v : 0;
+  const MEETING_LABELS = {
+    h08: "08h",
+    h10: "10h",
+    h12: "12h",
+    h15: "15h",
+    h19: "19h",
+    h1930: "19:30h"
+  };
+  const MOVEMENT_LABELS = {
+    deposito: "Depósito",
+    dp: "DP Provisionado",
+    app: "App",
+    debito: "Débito",
+    credito: "Crédito",
+    boletos: "Boletos"
   };
 
-  const WEEKDAY_PT = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
-
-  let entries = loadEntries();
-  let editingId = null;
-
-  function loadEntries(){
-    try{ return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); }
-    catch(e){ return []; }
-  }
-  function saveEntries(){ localStorage.setItem(LS_KEY, JSON.stringify(entries)); }
-
-  function showPanel(panel){
-    const panels = ['home','launch','provisioned','history','totals'];
-    panels.forEach(p=>{
-      const tabId =
-        p==='home' ? 'tabHome' :
-        p==='launch' ? 'tabLaunch' :
-        p==='provisioned' ? 'tabProvisioned' :
-        p==='history' ? 'tabHistory' : 'tabTotals';
-      $(tabId).classList.toggle('active', panel===p);
-    });
-    $('panel-home').style.display = panel==='home' ? 'block' : 'none';
-    $('panel-launch').style.display = panel==='launch' ? 'block' : 'none';
-    $('panel-provisionado').style.display = panel==='provisioned' ? 'block' : 'none';
-    $('panel-historico').style.display = panel==='history' ? 'block' : 'none';
-    $('panel-total').style.display = panel==='totals' ? 'block' : 'none';
-    
-    // Atualiza a tela provisionado sempre que entrar nela
-    if(panel === 'provisioned') renderProvisionado();
-  }
-  window.goTab = (panel) => showPanel(panel);
-
-  /* -------- Dia da Semana automático -------- */
-  function setWeekdayFromDate(dateISO){
-    if(!dateISO){
-      $('diaSemana').value = '';
-      return;
-    }
-    const d = new Date(dateISO + 'T12:00:00'); // T12 ignora o fuso horário
-    const weekday = WEEKDAY_PT[d.getDay()];
-    $('diaSemana').value = weekday;
-  }
-
-  /* -------- Cálculos -------- */
-  function computeTotalDay(){
-    // Soma Finanças
-    const financeiro = 
-      readNumber('deposito') +
-      readNumber('dp') +
-      readNumber('appField') +
-      readNumber('debito') +
-      readNumber('credito') +
-      readNumber('boletos');
-    
-    // Soma Informativo
-    const informativo = 
-      readNumber('folha') +
-      readNumber('ofEbi') +
-      readNumber('jornal') +
-      readNumber('ofFju') +
-      readNumber('biblia') +
-      readNumber('literatura') +
-      readNumber('cracha');
-
-    const total = financeiro + informativo;
-    $('totalDia').textContent = 'Total do Dia: ' + formatCur(total);
-    return total;
-  }
-  
-  function computeTotalReunioes(){
-    const ids = ['h08','h10','h12','h15','h19','h1930'];
-    const total = ids.reduce((acc,id)=> acc + (parseInt($(id).value)||0), 0);
-    $('totalReunioes').textContent = 'Total de Reuniões: ' + total;
-    return total;
-  }
-
-  function clearForm(){
-    editingId = null;
-    $('igreja').value = '';
-    $('data').value = '';
-    $('diaSemana').value = '';
-    
-    // Deixa os valores vazios (o placeholder mostra o 0 visualmente)
-    ['deposito','dp','appField','debito','credito','boletos'].forEach(id=>$(id).value='');
-    ['folha','ofEbi','jornal','ofFju','biblia','literatura','cracha'].forEach(id=>$(id).value='');
-    ['h08','h10','h12','h15','h19','h1930'].forEach(id=>$(id).value='');
-    
-    $('saveBtn').textContent = '💾 Salvar Dia';
-    computeTotalDay(); computeTotalReunioes();
-  }
-
-  function validateForm(){
-    if(!$('igreja').value.trim()){ alert('Preencha o campo Igreja.'); return false; }
-    if(!$('data').value){ alert('Selecione a Data.'); return false; }
-    if(!$('diaSemana').value){ alert('Dia da Semana não foi gerado. Escolha uma Data válida.'); return false; }
-    return true;
-  }
-
-  function saveDay(){
-    if(!validateForm()) return;
-
-    const entry = {
-      id: editingId || ('id_' + Date.now()),
-      igreja: $('igreja').value.trim(),
-      data: $('data').value,
-      diaSemana: $('diaSemana').value, // automático
-      deposito: readNumber('deposito'),
-      dp: readNumber('dp'),
-      app: readNumber('appField'),
-      debito: readNumber('debito'),
-      credito: readNumber('credito'),
-      boletos: readNumber('boletos'),
-      informativo: {
-        folha: readNumber('folha'),
-        ofEbi: readNumber('ofEbi'),
-        jornal: readNumber('jornal'),
-        ofFju: readNumber('ofFju'),
-        biblia: readNumber('biblia'),
-        literatura: readNumber('literatura'),
-        cracha: readNumber('cracha'),
-      },
-      reunioes: {
-        h08: parseInt($('h08').value)||0,
-        h10: parseInt($('h10').value)||0,
-        h12: parseInt($('h12').value)||0,
-        h15: parseInt($('h15').value)||0,
-        h19: parseInt($('h19').value)||0,
-        h1930: parseInt($('h1930').value)||0,
-      },
-      totalDay: computeTotalDay(),
-      createdAt: new Date().toISOString()
-    };
-
-    const idx = entries.findIndex(e=>e.id===entry.id);
-    if(idx>=0) entries[idx]=entry;
-    else entries.push(entry);
-
-    entries.sort((a,b)=> (b.data||'').localeCompare(a.data||''));
-    saveEntries();
-
-    clearForm();
-    updateChurchFilter(); // Atualiza a lista de igrejas se for nova
-    renderHistory();
-    renderProvisionado();
-    initTotalsSelectors(); 
-    renderTotals();
-    alert('Lançamento salvo com sucesso.');
-  }
-
-  window.editEntry = (id) => {
-    const e = entries.find(x=>x.id===id);
-    if(!e) return;
-    editingId = e.id;
-    $('igreja').value = e.igreja;
-    $('data').value = e.data;
-    setWeekdayFromDate(e.data);
-    
-    // O operador || '' faz com que os zeros virem campo vazio com placeholder
-    $('deposito').value = e.deposito || '';
-    $('dp').value = e.dp || '';
-    $('appField').value = e.app || '';
-    $('debito').value = e.debito || '';
-    $('credito').value = e.credito || '';
-    $('boletos').value = e.boletos || '';
-    $('folha').value = e.informativo.folha || '';
-    $('ofEbi').value = e.informativo.ofEbi || '';
-    $('jornal').value = e.informativo.jornal || '';
-    $('ofFju').value = e.informativo.ofFju || '';
-    $('biblia').value = e.informativo.biblia || '';
-    $('literatura').value = e.informativo.literatura || '';
-    $('cracha').value = e.informativo.cracha || '';
-    $('h08').value = e.reunioes.h08 || '';
-    $('h10').value = e.reunioes.h10 || '';
-    $('h12').value = e.reunioes.h12 || '';
-    $('h15').value = e.reunioes.h15 || '';
-    $('h19').value = e.reunioes.h19 || '';
-    $('h1930').value = e.reunioes.h1930 || '';
-    
-    computeTotalDay(); computeTotalReunioes();
-    $('saveBtn').textContent = '💾 Salvar Alterações';
-    showPanel('launch');
-    window.scrollTo({top:0,behavior:'smooth'});
+  const state = {
+    entries: loadEntries(),
+    editingId: null,
+    activeTab: "inicio",
+    historyFilters: { igreja: "", data: "" },
+    report: {
+      year: new Date().getFullYear(),
+      month: new Date().getMonth() + 1,
+      selectedDay: ""
+    },
+    theme: loadTheme()
   };
 
-  window.deleteEntry = (id) => {
-    if(!confirm('Confirma excluir este lançamento?')) return;
-    entries = entries.filter(e=>e.id!==id);
-    saveEntries();
-    updateChurchFilter();
-    renderHistory();
-    renderProvisionado();
-    initTotalsSelectors();
-    renderTotals();
-  };
+  document.addEventListener("DOMContentLoaded", init);
 
-  /* -------- Histórico e Filtros -------- */
-  function updateChurchFilter() {
-    const churches = [...new Set(entries.map(e => e.igreja))].filter(Boolean).sort();
-    const sel = $('histIgreja');
-    const current = sel.value;
-    sel.innerHTML = '<option value="">Todas as Igrejas</option>';
-    churches.forEach(c => {
-      sel.innerHTML += `<option value="${c}">${c}</option>`;
-    });
-    sel.value = current;
-  }
-
-  function renderHistory(filterDate, filterIgreja){
-    const container = $('historyList');
-    container.innerHTML = '';
-    let list = [...entries];
-    
-    if(filterDate) list = list.filter(e => e.data === filterDate);
-    if(filterIgreja) list = list.filter(e => e.igreja === filterIgreja);
-
-    if(list.length===0){
-      container.innerHTML = '<div class="empty">Nenhum lançamento encontrado. Tente ajustar os filtros.</div>';
-      return;
-    }
-
-    list.sort((a,b)=> b.data.localeCompare(a.data));
-    for(const e of list){
-      const el = document.createElement('div');
-      el.className = 'entry';
-      el.innerHTML = `
-        <div style="flex:1;min-width:0">
-          <div style="font-weight:950">${e.igreja} <span class="small">· ${e.diaSemana}</span></div>
-          <div class="small">${e.data} · Total: ${formatCur(e.totalDay)}</div>
-          <div class="small" style="margin-top:8px">
-            Depósito: ${formatCur(e.deposito)} · DP: ${formatCur(e.dp)} · App: ${formatCur(e.app)} · Déb: ${formatCur(e.debito)} · Crc: ${formatCur(e.credito)} · Boletos: ${formatCur(e.boletos)}
-          </div>
-        </div>
-        <div class="actions">
-          <button class="btn btn-ghost" onclick="editEntry('${e.id}')">✏️ Editar</button>
-          <button class="btn btn-danger" onclick="deleteEntry('${e.id}')">🗑️ Excluir</button>
-        </div>
-      `;
-      container.appendChild(el);
-    }
-  }
-
-  /* -------- Provisionado (Sempre Semana Atual) -------- */
-  function getWeekRange(dateStr){
-    const d = new Date(dateStr + 'T12:00:00'); 
-    const day = d.getDay(); // 0=Dom..6=Sáb
-    const diffToMon = (day === 0) ? -6 : (1 - day);
-    
-    const mon = new Date(d);
-    mon.setDate(d.getDate() + diffToMon);
-    
-    const sun = new Date(mon);
-    sun.setDate(mon.getDate() + 6);
-    
-    const formatLocal = (dt) => dt.getFullYear() + '-' + String(dt.getMonth()+1).padStart(2,'0') + '-' + String(dt.getDate()).padStart(2,'0');
-    
-    return { mondayISO: formatLocal(mon), sundayISO: formatLocal(sun) };
-  }
-
-  function renderProvisionado(){
-    const { mondayISO, sundayISO } = getWeekRange(todayISO());
-
-    const weekEntries = entries.filter(e => e.data >= mondayISO && e.data <= sundayISO);
-
-    const sumMonWed = weekEntries
-      .filter(e => ['Segunda','Terça','Quarta'].includes((e.diaSemana||'').trim()))
-      .reduce((acc, cur) => acc + (parseFloat(cur.totalDay)||0), 0);
-
-    const sumThuSun = weekEntries
-      .filter(e => ['Quinta','Sexta','Sábado','Domingo'].includes((e.diaSemana||'').trim()))
-      .reduce((acc, cur) => acc + (parseFloat(cur.totalDay)||0), 0);
-
-    $('sumMonWed').textContent = formatCur(sumMonWed);
-    $('sumThuSun').textContent = formatCur(sumThuSun);
-    
-    // Formatar datas para exibir de forma amigável
-    const fmtBR = d => d.split('-').reverse().join('/');
-    $('provisionMeta').textContent = `Período Atual: ${fmtBR(mondayISO)} → ${fmtBR(sundayISO)} · Lançamentos: ${weekEntries.length}`;
-  }
-
-  /* -------- Total dinâmicos e Gráfico -------- */
-  function initTotalsSelectors(){
-    const years = new Set(entries.map(e => (e.data||'').slice(0,4)).filter(Boolean));
-    const nowY = new Date().getFullYear().toString();
-    years.add(nowY);
-
-    const yearSel = $('selYear');
-    const current = yearSel.value || nowY;
-    yearSel.innerHTML = '';
-
-    [...years].sort().reverse().forEach(y=>{
-      const opt = document.createElement('option');
-      opt.value = y;
-      opt.textContent = y;
-      yearSel.appendChild(opt);
-    });
-
-    yearSel.value = current;
-    if(!$('selMonth').value){
-      $('selMonth').value = String(new Date().getMonth()+1).padStart(2,'0');
-    }
-  }
-
-  function renderTotals(){
-    const y = $('selYear').value;
-    const m = $('selMonth').value;
-    const ym = `${y}-${m}`;
-
-    const monthEntries = entries
-      .filter(e => (e.data||'').startsWith(ym))
-      .sort((a,b)=> a.data.localeCompare(b.data));
-
-    const monthSum = monthEntries.reduce((acc,e)=> acc + (parseFloat(e.totalDay)||0), 0);
-    $('monthTotal').textContent = formatCur(monthSum);
-
-    const list = $('daysList');
-    const chart = $('monthChart');
-    list.innerHTML = '';
-    chart.innerHTML = '';
-
-    if(monthEntries.length===0){
-      list.innerHTML = '<div class="empty">Sem lançamentos para este mês.</div>';
-      chart.innerHTML = '<div class="empty" style="padding:0">Sem dados no mês para o gráfico.</div>';
-      $('dayDetail').textContent = 'Selecione um dia na lista para ver detalhes.';
-      return;
-    }
-
-    const byDay = {};
-    for(const e of monthEntries){
-      byDay[e.data] = byDay[e.data] || { sum:0, items:[] };
-      byDay[e.data].sum += (parseFloat(e.totalDay)||0);
-      byDay[e.data].items.push(e);
-    }
-
-    const days = Object.keys(byDay).sort();
-    
-    // Calcula máximo do mês para desenhar o gráfico
-    let maxVal = 0;
-    days.forEach(d => { if(byDay[d].sum > maxVal) maxVal = byDay[d].sum; });
-
-    // Desenhar Gráfico
-    const daysInMonth = new Date(parseInt(y), parseInt(m), 0).getDate();
-    for(let i=1; i<=daysInMonth; i++) {
-      const dayKey = `${ym}-${String(i).padStart(2,'0')}`;
-      const val = byDay[dayKey] ? byDay[dayKey].sum : 0;
-      const pct = maxVal > 0 ? (val / maxVal) * 100 : 0;
-      
-      const bar = document.createElement('div');
-      bar.className = 'chart-bar';
-      bar.style.backgroundColor = val > 0 ? 'var(--accent-2)' : 'rgba(255,255,255,0.05)';
-      bar.style.height = val > 0 ? `${Math.max(pct, 5)}%` : '10%'; // 10% min height pra mostrar que está vazio
-      bar.title = `${dayKey}: ${formatCur(val)}`;
-      chart.appendChild(bar);
-    }
-
-    // Listar as Linhas
-    days.forEach((dayISO, idx)=>{
-      const row = document.createElement('div');
-      row.className = 'day-row';
-      row.dataset.day = dayISO;
-      row.innerHTML = `
-        <div>
-          <div style="font-weight:950">${dayISO.split('-').reverse().join('/')}</div>
-          <div class="small">${byDay[dayISO].items.length} lançamento(s)</div>
-        </div>
-        <div style="font-weight:950">${formatCur(byDay[dayISO].sum)}</div>
-      `;
-      row.addEventListener('click', ()=>{
-        document.querySelectorAll('.day-row').forEach(x=>x.classList.remove('active'));
-        row.classList.add('active');
-        renderDayDetail(dayISO, byDay[dayISO].items, byDay[dayISO].sum);
+  if ("serviceWorker" in navigator && /^https?:$/.test(window.location.protocol)) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js").catch(() => {
+        // Sem modo offline: o app continua funcionando normalmente online.
       });
-      list.appendChild(row);
+    });
+  }
 
-      if(idx === days.length-1){
-        setTimeout(()=>row.click(), 0);
+  function init() {
+    cacheUi();
+    state.canShareFiles = detectFileShare();
+    ui.shareBackupButton.classList.toggle("hidden", !state.canShareFiles);
+    ui.reminderShareButton.classList.toggle("hidden", !state.canShareFiles);
+    bindEvents();
+    applyTheme(state.theme);
+    initializeSelectors();
+    resetLaunchForm();
+    switchTab("inicio");
+    refreshAll();
+    flushBootMessages();
+  }
+
+  function cacheUi() {
+    ui.body = document.body;
+    ui.themeToggle = document.getElementById("themeToggle");
+    ui.toast = document.getElementById("toast");
+    ui.tabButtons = Array.from(document.querySelectorAll("[data-tab-btn]"));
+    ui.tabPanels = Array.from(document.querySelectorAll(".tab-panel"));
+    ui.homeTabCards = Array.from(document.querySelectorAll("[data-go-tab]"));
+    ui.homeEntryCount = document.getElementById("homeEntryCount");
+    ui.homeMonthTotal = document.getElementById("homeMonthTotal");
+    ui.homeMonthDeposit = document.getElementById("homeMonthDeposit");
+    ui.igrejaInput = document.getElementById("igrejaInput");
+    ui.igrejaSuggestions = document.getElementById("igrejaSuggestions");
+    ui.monthBreakdown = document.getElementById("monthBreakdown");
+    ui.exportMonthCsvButton = document.getElementById("exportMonthCsvButton");
+
+    ui.launchSectionTitle = document.getElementById("launchSectionTitle");
+    ui.launchModeBadge = document.getElementById("launchModeBadge");
+    ui.launchForm = document.getElementById("launchForm");
+    ui.dataInput = document.getElementById("dataInput");
+    ui.diaSemanaInput = document.getElementById("diaSemanaInput");
+    ui.totalDayValue = document.getElementById("totalDayValue");
+    ui.meetingTotalValue = document.getElementById("meetingTotalValue");
+    ui.saveLaunchButton = document.getElementById("saveLaunchButton");
+    ui.clearLaunchButton = document.getElementById("clearLaunchButton");
+    ui.restoreBackupButton = document.getElementById("restoreBackupButton");
+    ui.exportBackupButton = document.getElementById("exportBackupButton");
+    ui.importBackupButton = document.getElementById("importBackupButton");
+    ui.importBackupInput = document.getElementById("importBackupInput");
+    ui.backupStatus = document.getElementById("backupStatus");
+    ui.deleteAllButton = document.getElementById("deleteAllButton");
+    ui.shareBackupButton = document.getElementById("shareBackupButton");
+    ui.exportStatus = document.getElementById("exportStatus");
+    ui.backupReminder = document.getElementById("backupReminder");
+    ui.backupReminderTitle = document.getElementById("backupReminderTitle");
+    ui.backupReminderText = document.getElementById("backupReminderText");
+    ui.reminderShareButton = document.getElementById("reminderShareButton");
+    ui.reminderExportButton = document.getElementById("reminderExportButton");
+    ui.moneyInputs = Array.from(document.querySelectorAll("[data-money]"));
+
+    ui.depositReferenceLabel = document.getElementById("depositReferenceLabel");
+    ui.depositCards = document.getElementById("depositCards");
+    ui.depositMonthBadge = document.getElementById("depositMonthBadge");
+    ui.depositMonthTotal = document.getElementById("depositMonthTotal");
+    ui.depositMonthHistory = document.getElementById("depositMonthHistory");
+    ui.depositMonthEmpty = document.getElementById("depositMonthEmpty");
+    ui.depositArchiveBadge = document.getElementById("depositArchiveBadge");
+    ui.depositArchiveList = document.getElementById("depositArchiveList");
+    ui.depositArchiveEmpty = document.getElementById("depositArchiveEmpty");
+
+    ui.historyChurchFilter = document.getElementById("historyChurchFilter");
+    ui.historyDateFilter = document.getElementById("historyDateFilter");
+    ui.applyHistoryFilterButton = document.getElementById("applyHistoryFilterButton");
+    ui.clearHistoryFilterButton = document.getElementById("clearHistoryFilterButton");
+    ui.historyCountBadge = document.getElementById("historyCountBadge");
+    ui.historyList = document.getElementById("historyList");
+    ui.historyEmpty = document.getElementById("historyEmpty");
+
+    ui.reportYearSelect = document.getElementById("reportYearSelect");
+    ui.reportMonthSelect = document.getElementById("reportMonthSelect");
+    ui.updateReportButton = document.getElementById("updateReportButton");
+    ui.reportRangeBadge = document.getElementById("reportRangeBadge");
+    ui.monthTotalValue = document.getElementById("monthTotalValue");
+    ui.dailyChart = document.getElementById("dailyChart");
+    ui.monthDaysList = document.getElementById("monthDaysList");
+    ui.monthDaysEmpty = document.getElementById("monthDaysEmpty");
+    ui.dayDetail = document.getElementById("dayDetail");
+  }
+
+  function bindEvents() {
+    ui.themeToggle.addEventListener("click", toggleTheme);
+
+    ui.tabButtons.forEach((button) => {
+      button.addEventListener("click", () => switchTab(button.dataset.tabBtn));
+    });
+
+    ui.homeTabCards.forEach((button) => {
+      button.addEventListener("click", () => switchTab(button.dataset.goTab));
+    });
+
+    ui.dataInput.addEventListener("change", updateWeekdayField);
+
+    ui.moneyInputs.forEach((input) => {
+      input.addEventListener("input", handleMoneyInput);
+      input.addEventListener("focus", () => moveCaretToEnd(input));
+    });
+
+    ui.launchForm.addEventListener("submit", handleLaunchSubmit);
+    ui.clearLaunchButton.addEventListener("click", () => {
+      resetLaunchForm({ presetToday: false });
+      announce("Formulário limpo.", "success");
+    });
+    ui.restoreBackupButton.addEventListener("click", restoreLatestBackup);
+    ui.exportBackupButton.addEventListener("click", exportDataBackup);
+    ui.importBackupButton.addEventListener("click", triggerImportBackup);
+    ui.importBackupInput.addEventListener("change", handleImportBackupFile);
+    ui.deleteAllButton.addEventListener("click", deleteAllEntries);
+    ui.shareBackupButton.addEventListener("click", shareDataBackup);
+    ui.reminderShareButton.addEventListener("click", shareDataBackup);
+    ui.reminderExportButton.addEventListener("click", exportDataBackup);
+
+    ui.applyHistoryFilterButton.addEventListener("click", applyHistoryFilters);
+    ui.clearHistoryFilterButton.addEventListener("click", clearHistoryFilters);
+    ui.historyList.addEventListener("click", handleListActions);
+    ui.depositCards.addEventListener("click", handleListActions);
+    ui.depositMonthHistory.addEventListener("click", handleListActions);
+
+    ui.updateReportButton.addEventListener("click", updateReportSelection);
+    ui.reportYearSelect.addEventListener("change", updateReportSelection);
+    ui.reportMonthSelect.addEventListener("change", updateReportSelection);
+    ui.exportMonthCsvButton.addEventListener("click", exportMonthCsv);
+    ui.dailyChart.addEventListener("click", handleDaySelection);
+    ui.dailyChart.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        handleDaySelection(event);
       }
     });
+    ui.monthDaysList.addEventListener("click", handleDaySelection);
+    ui.dayDetail.addEventListener("click", handleListActions);
   }
 
-  function renderDayDetail(dayISO, items, sum){
-    const dayFmt = dayISO.split('-').reverse().join('/');
-    if(items.length === 1){
-      const e = items[0];
-      $('dayDetail').innerHTML = `
-        <div style="font-weight:950;font-size:16px;margin-bottom:6px">${dayFmt} · ${e.diaSemana}</div>
-        <div class="small">Igreja: <b>${e.igreja}</b></div>
-        <div class="small" style="margin-top:8px">
-          Depósito: ${formatCur(e.deposito)} · DP: ${formatCur(e.dp)} · App: ${formatCur(e.app)}<br/>
-          Débito: ${formatCur(e.debito)} · Crédito: ${formatCur(e.credito)} · Boletos: ${formatCur(e.boletos)}
-        </div>
-        <div style="margin-top:10px;font-weight:950">Total do Dia: ${formatCur(e.totalDay)}</div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
-          <button class="btn btn-primary" onclick="editEntry('${e.id}')">✏️ Editar este dia</button>
-          <button class="btn btn-danger" onclick="deleteEntry('${e.id}')">🗑️ Excluir</button>
-        </div>
-      `;
+  function initializeSelectors() {
+    ui.reportMonthSelect.innerHTML = MONTH_NAMES.map((month, index) => {
+      return '<option value="' + String(index + 1) + '">' + month + "</option>";
+    }).join("");
+    ui.reportMonthSelect.value = String(state.report.month);
+    populateYearOptions();
+  }
+
+  function toggleTheme() {
+    state.theme = state.theme === "dark" ? "light" : "dark";
+    saveTheme(state.theme);
+    applyTheme(state.theme);
+    renderReports();
+    announce("Tema " + (state.theme === "dark" ? "escuro" : "claro") + " ativado.", "success");
+  }
+
+  function applyTheme(theme) {
+    ui.body.dataset.theme = theme;
+    const moon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>';
+    const sun = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg>';
+    ui.themeToggle.innerHTML = (theme === "dark" ? moon : sun) + "<span>" + (theme === "dark" ? "Escuro" : "Claro") + "</span>";
+    ui.themeToggle.setAttribute("aria-label", "Tema " + (theme === "dark" ? "escuro" : "claro") + ". Toque para alternar.");
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    if (themeColor) themeColor.setAttribute("content", theme === "dark" ? "#12152b" : "#f3f4fa");
+  }
+
+  function switchTab(tabName) {
+    const validTabs = ["inicio", "lancamento", "deposito", "historico", "total"];
+    state.activeTab = validTabs.includes(tabName) ? tabName : "inicio";
+    ui.tabButtons.forEach((button) => {
+      button.classList.toggle("active", button.dataset.tabBtn === state.activeTab);
+    });
+    ui.tabPanels.forEach((panel) => {
+      panel.classList.toggle("active", panel.dataset.tab === state.activeTab);
+    });
+  }
+
+  function refreshAll() {
+    state.entries = sortEntries(state.entries);
+    populateYearOptions();
+    updateChurchFilterOptions();
+    updateComputedBlocks();
+    ensureProtectionCopies();
+    updateRecoveryUi();
+    updateBackupReminder();
+    renderHome();
+    renderDeposit();
+    renderHistory();
+    renderReports();
+  }
+
+  function renderHome() {
+    const today = new Date();
+    const currentMonthEntries = getEntriesByMonth(today.getFullYear(), today.getMonth() + 1);
+    if (ui.homeEntryCount) ui.homeEntryCount.textContent = String(state.entries.length);
+    ui.homeMonthTotal.textContent = formatBRL(sumEntries(currentMonthEntries));
+    if (ui.homeMonthDeposit) ui.homeMonthDeposit.textContent = formatBRL(sumEntriesForDeposit(currentMonthEntries));
+  }
+
+  function updateWeekdayField() {
+    ui.diaSemanaInput.value = weekdayPt(ui.dataInput.value);
+  }
+
+  function updateComputedBlocks() {
+    ui.totalDayValue.textContent = formatBRL(calculateCurrentFormTotal());
+    ui.meetingTotalValue.textContent = formatBRL(calculateCurrentMeetingsTotal());
+    updateWeekdayField();
+  }
+
+  function calculateCurrentFormTotal() {
+    return calculateCurrentMovementTotal();
+  }
+
+  function calculateCurrentMovementTotal() {
+    return MOVEMENT_FIELDS.reduce((total, field) => {
+      return total + parseMoney(ui.launchForm.elements[field].value);
+    }, 0);
+  }
+
+  function calculateCurrentMeetingsTotal() {
+    return MEETING_FIELDS.reduce((total, field) => {
+      return total + parseMoney(ui.launchForm.elements[field].value);
+    }, 0);
+  }
+
+  function handleLaunchSubmit(event) {
+    event.preventDefault();
+    if (!ui.launchForm.reportValidity()) {
+      announce("Preencha os campos obrigatórios antes de salvar.", "error");
       return;
     }
 
-    const rows = items.map(e => `
-      <div class="entry" style="margin-top:8px">
-        <div style="flex:1">
-          <div style="font-weight:950">${e.igreja} <span class="small">· ${e.diaSemana}</span></div>
-          <div class="small">Total: ${formatCur(e.totalDay)}</div>
-        </div>
-        <div class="actions">
-          <button class="btn btn-ghost" onclick="editEntry('${e.id}')">✏️ Editar</button>
-          <button class="btn btn-danger" onclick="deleteEntry('${e.id}')">🗑️ Excluir</button>
-        </div>
-      </div>
-    `).join('');
+    const previousEntries = state.entries.slice();
+    const payload = collectFormPayload();
+    const existing = state.editingId ? findEntryById(state.editingId) : null;
 
-    $('dayDetail').innerHTML = `
-      <div style="font-weight:950;font-size:16px;margin-bottom:6px">${dayFmt}</div>
-      <div class="small">Total do dia (somado): <b>${formatCur(sum)}</b></div>
-      ${rows}
-    `;
+    if (!payload.igreja) {
+      announce("Informe o nome da igreja.", "error");
+      ui.igrejaInput.focus();
+      return;
+    }
+
+    const duplicate = state.entries.find((entry) => {
+      return entry.data === payload.data
+        && entry.igreja.localeCompare(payload.igreja, "pt-BR", { sensitivity: "base" }) === 0
+        && (!existing || entry.id !== existing.id);
+    });
+
+    if (duplicate && !window.confirm(
+      "Já existe um lançamento de " + duplicate.igreja + " em " + formatDate(payload.data)
+      + " (" + formatBRL(duplicate.totalDay) + "). Deseja salvar outro lançamento mesmo assim?"
+    )) {
+      return;
+    }
+    const nextEntry = normalizeEntry({
+      id: existing ? existing.id : generateId(),
+      igreja: payload.igreja,
+      data: payload.data,
+      diaSemana: payload.diaSemana,
+      deposito: payload.deposito,
+      dp: payload.dp,
+      app: payload.app,
+      debito: payload.debito,
+      credito: payload.credito,
+      boletos: payload.boletos,
+      informativo: payload.informativo,
+      reunioes: payload.reunioes,
+      totalDay: payload.totalDay,
+      createdAt: existing ? existing.createdAt : new Date().toISOString()
+    });
+
+    const nextEntries = existing
+      ? state.entries.map((entry) => entry.id === existing.id ? nextEntry : entry)
+      : [nextEntry].concat(state.entries);
+
+    const commit = commitEntries(nextEntries, {
+      backupReason: existing ? "Antes de editar lançamento" : "Antes de salvar novo lançamento",
+      backupEntries: previousEntries
+    });
+
+    if (!commit.ok) {
+      announce(commit.message, "error");
+      return;
+    }
+
+    refreshAll();
+    resetLaunchForm();
+    announce(
+      commit.warningMessage || (existing ? "Lançamento atualizado com sucesso." : "Lançamento salvo com sucesso."),
+      commit.warningMessage ? "error" : "success"
+    );
   }
 
-  /* -------- Inicialização -------- */
-  document.addEventListener('DOMContentLoaded', ()=>{
-    showPanel('home');
+  function collectFormPayload() {
+    const igreja = String(ui.launchForm.elements.igreja.value || "").trim();
+    const data = ui.launchForm.elements.data.value;
+    const diaSemana = weekdayPt(data);
 
-    // Change data e set weekday
-    $('data').addEventListener('change', (e)=>{
-      setWeekdayFromDate(e.target.value);
-    });
-
-    // Atualiza Calculos on Input
-    ['deposito','dp','appField','debito','credito','boletos'].forEach(id=>{
-      $(id).addEventListener('input', computeTotalDay);
-    });
-    ['folha','ofEbi','jornal','ofFju','biblia','literatura','cracha'].forEach(id=>{
-      $(id).addEventListener('input', computeTotalDay);
-    });
-    ['h08','h10','h12','h15','h19','h1930'].forEach(id=>{
-      $(id).addEventListener('input', computeTotalReunioes);
+    const informativo = {};
+    INFO_FIELDS.forEach((field) => {
+      informativo[field] = parseMoney(ui.launchForm.elements[field].value);
     });
 
-    // Botões Lançamento
-    $('saveBtn').addEventListener('click', saveDay);
-    $('clearBtn').addEventListener('click', clearForm);
-    $('deleteAllBtn').addEventListener('click', ()=>{
-      if(!confirm('Excluir TODOS os lançamentos? Essa ação é irreversível!')) return;
-      entries = [];
-      saveEntries();
-      updateChurchFilter();
-      renderHistory();
-      renderProvisionado();
-      initTotalsSelectors();
-      renderTotals();
-      alert('Tudo limpo!');
+    const reunioes = {};
+    MEETING_FIELDS.forEach((field) => {
+      reunioes[field] = parseMoney(ui.launchForm.elements[field].value);
     });
 
-    // Botões e Filtros
-    $('applyFilter').addEventListener('click', () => {
-      renderHistory($('histDate').value, $('histIgreja').value);
+    const movementValues = {};
+    MOVEMENT_FIELDS.forEach((field) => {
+      movementValues[field] = parseMoney(ui.launchForm.elements[field].value);
     });
-    $('clearFilter').addEventListener('click', () => {
-      $('histDate').value = '';
-      $('histIgreja').value = '';
-      renderHistory();
+
+    return {
+      igreja,
+      data,
+      diaSemana,
+      deposito: movementValues.deposito,
+      dp: movementValues.dp,
+      app: movementValues.app,
+      debito: movementValues.debito,
+      credito: movementValues.credito,
+      boletos: movementValues.boletos,
+      informativo,
+      reunioes,
+      totalDay: calculateMovementTotal(movementValues)
+    };
+  }
+
+  function resetLaunchForm(options = {}) {
+    const presetToday = options.presetToday !== false;
+    state.editingId = null;
+    ui.launchForm.reset();
+    ui.dataInput.value = presetToday ? todayISO() : "";
+    // Sugere a última igreja usada para agilizar o lançamento seguinte.
+    if (presetToday && state.entries.length) {
+      const latest = state.entries.slice().sort((left, right) => {
+        return (Date.parse(right.createdAt) || 0) - (Date.parse(left.createdAt) || 0);
+      })[0];
+      ui.igrejaInput.value = latest ? latest.igreja : "";
+    }
+    updateLaunchUiMode();
+    updateComputedBlocks();
+  }
+
+  function updateLaunchUiMode() {
+    const editing = Boolean(state.editingId);
+    ui.launchSectionTitle.textContent = editing ? "Editar lançamento" : "Novo lançamento";
+    ui.launchModeBadge.textContent = editing ? "Modo edição" : "Modo cadastro";
+    ui.saveLaunchButton.textContent = editing ? "Salvar Alterações" : "Salvar Dia";
+  }
+
+  function beginEdit(entryId) {
+    const entry = findEntryById(entryId);
+    if (!entry) {
+      announce("Lançamento não encontrado para edição.", "error");
+      return;
+    }
+
+    state.editingId = entry.id;
+    ui.launchForm.elements.igreja.value = entry.igreja;
+    ui.launchForm.elements.data.value = entry.data;
+    ui.launchForm.elements.diaSemana.value = entry.diaSemana;
+
+    MOVEMENT_FIELDS.forEach((field) => {
+      ui.launchForm.elements[field].value = formatMoneyInput(entry[field]);
     });
-    $('btnApplyTotals').addEventListener('click', renderTotals);
 
-    // Abas de navegação
-    $('tabHome').addEventListener('click', () => goTab('home'));
-    $('tabLaunch').addEventListener('click', () => goTab('launch'));
-    $('tabProvisioned').addEventListener('click', () => goTab('provisioned'));
-    $('tabHistory').addEventListener('click', () => goTab('history'));
-    $('tabTotals').addEventListener('click', () => goTab('totals'));
+    INFO_FIELDS.forEach((field) => {
+      ui.launchForm.elements[field].value = formatMoneyInput(entry.informativo[field]);
+    });
 
-    // Loads iniciais
-    updateChurchFilter();
+    MEETING_FIELDS.forEach((field) => {
+      ui.launchForm.elements[field].value = formatMoneyInput(entry.reunioes[field]);
+    });
+
+    updateLaunchUiMode();
+    updateComputedBlocks();
+    switchTab("lancamento");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function deleteAllEntries() {
+    if (!state.entries.length) {
+      announce("Não há lançamentos para excluir.", "error");
+      return;
+    }
+
+    if (!window.confirm("Deseja realmente excluir todos os lançamentos salvos? Você poderá usar Restaurar Backup depois.")) {
+      return;
+    }
+
+    const previousEntries = state.entries.slice();
+    const commit = commitEntries([], {
+      backupReason: "Antes de excluir todos os lançamentos",
+      backupEntries: previousEntries,
+      requireBackup: true
+    });
+
+    if (!commit.ok) {
+      announce(commit.message, "error");
+      return;
+    }
+
+    clearHistoryFilters({ silent: true });
+    state.report.selectedDay = "";
+    refreshAll();
+    resetLaunchForm();
+    announce(commit.warningMessage || "Todos os lançamentos foram excluídos. Use Restaurar Backup para recuperar.", commit.warningMessage ? "error" : "success");
+  }
+
+  function updateChurchFilterOptions() {
+    const currentValue = state.historyFilters.igreja;
+    const churches = Array.from(new Set(state.entries.map((entry) => entry.igreja).filter(Boolean)))
+      .sort((left, right) => left.localeCompare(right, "pt-BR", { sensitivity: "base" }));
+
+    ui.historyChurchFilter.innerHTML = '<option value="">Todas as Igrejas</option>' + churches.map((church) => {
+      return '<option value="' + escapeHtml(church) + '">' + escapeHtml(church) + "</option>";
+    }).join("");
+
+    if (ui.igrejaSuggestions) {
+      ui.igrejaSuggestions.innerHTML = churches.map((church) => {
+        return '<option value="' + escapeHtml(church) + '"></option>';
+      }).join("");
+    }
+
+    if (churches.includes(currentValue)) {
+      ui.historyChurchFilter.value = currentValue;
+    } else {
+      state.historyFilters.igreja = "";
+      ui.historyChurchFilter.value = "";
+    }
+
+    ui.historyDateFilter.value = state.historyFilters.data;
+  }
+
+  function applyHistoryFilters() {
+    state.historyFilters = {
+      igreja: ui.historyChurchFilter.value,
+      data: ui.historyDateFilter.value
+    };
     renderHistory();
-    renderProvisionado();
-    initTotalsSelectors();
-    renderTotals();
+  }
+
+  function clearHistoryFilters(options = {}) {
+    state.historyFilters = { igreja: "", data: "" };
+    ui.historyChurchFilter.value = "";
+    ui.historyDateFilter.value = "";
+    renderHistory();
+    if (!options.silent) {
+      announce("Filtros do histórico limpos.", "success");
+    }
+  }
+  function getFilteredHistoryEntries() {
+    return state.entries.filter((entry) => {
+      const matchesChurch = !state.historyFilters.igreja || entry.igreja === state.historyFilters.igreja;
+      const matchesDate = !state.historyFilters.data || entry.data === state.historyFilters.data;
+      return matchesChurch && matchesDate;
+    });
+  }
+
+  function renderHistory() {
+    const filtered = getFilteredHistoryEntries();
+    ui.historyCountBadge.textContent = countLabel(filtered.length, "item", "itens");
+    ui.historyList.innerHTML = filtered.map(renderHistoryCard).join("");
+    ui.historyEmpty.classList.toggle("hidden", filtered.length > 0);
+  }
+
+  function renderHistoryCard(entry) {
+    return [
+      '<article class="history-card">',
+      '  <div class="history-header">',
+      '    <div>',
+      '      <h3>' + escapeHtml(entry.igreja) + '</h3>',
+      '      <div class="history-meta">',
+      '        <span>' + escapeHtml(entry.diaSemana) + '</span>',
+      '        <span>' + escapeHtml(formatDate(entry.data)) + '</span>',
+      '      </div>',
+      '    </div>',
+      '    <strong>' + escapeHtml(formatBRL(entry.totalDay)) + '</strong>',
+      '  </div>',
+      '  <div class="summary-grid">',
+      renderSummaryChip("Depósito", entry.deposito),
+      renderSummaryChip("DP", entry.dp),
+      renderSummaryChip("App", entry.app),
+      renderSummaryChip("Débito", entry.debito),
+      renderSummaryChip("Crédito", entry.credito),
+      renderSummaryChip("Boletos", entry.boletos),
+      renderSummaryChip("Reuniões", calculateMeetingsTotal(entry.reunioes)),
+      '  </div>',
+      '  <div class="history-actions">',
+      '    <button type="button" class="btn small primary" data-action="edit" data-id="' + escapeHtml(entry.id) + '">Editar</button>',
+      '    <button type="button" class="btn small danger" data-action="delete" data-id="' + escapeHtml(entry.id) + '">Excluir</button>',
+      '  </div>',
+      '</article>'
+    ].join("");
+  }
+
+  function renderSummaryChip(label, value, options = {}) {
+    const display = options.plain ? String(value) : formatBRL(value);
+    return '<div class="summary-chip' + (options.full ? ' full' : '') + '"><span>' + escapeHtml(label) + '</span><strong>' + escapeHtml(display) + '</strong></div>';
+  }
+
+  function renderEntryExtras(entry) {
+    const meetings = MEETING_FIELDS.filter((field) => toNumber(entry.reunioes[field]) > 0);
+    const infos = INFO_FIELDS.filter((field) => toNumber(entry.informativo[field]) > 0);
+
+    if (!meetings.length && !infos.length) {
+      return '';
+    }
+
+    return [
+      meetings.length
+        ? '<p class="breakdown-subtitle">Reuniões por horário</p><div class="summary-grid compact-grid">'
+          + meetings.map((field) => renderSummaryChip(MEETING_LABELS[field], entry.reunioes[field])).join('')
+          + '</div>'
+        : '',
+      infos.length
+        ? '<p class="breakdown-subtitle">Informativo</p><div class="summary-grid compact-grid">'
+          + infos.map((field) => renderSummaryChip(INFO_LABELS[field], entry.informativo[field])).join('')
+          + '</div>'
+        : ''
+    ].join('');
+  }
+
+  function handleListActions(event) {
+    const target = event.target.closest("[data-action]");
+    if (!target) return;
+
+    const entryId = target.dataset.id;
+    const action = target.dataset.action;
+
+    if (action === "edit") {
+      beginEdit(entryId);
+      return;
+    }
+
+    if (action === "delete") {
+      deleteEntry(entryId);
+    }
+  }
+
+  function deleteEntry(entryId) {
+    const entry = findEntryById(entryId);
+    if (!entry) {
+      announce("Lançamento não encontrado para exclusão.", "error");
+      return;
+    }
+
+    if (!window.confirm("Deseja excluir este lançamento? Você poderá desfazer depois.")) {
+      return;
+    }
+
+    const previousEntries = state.entries.slice();
+    const nextEntries = state.entries.filter((item) => item.id !== entryId);
+    const commit = commitEntries(nextEntries, {
+      backupReason: "Antes de excluir um lançamento",
+      backupEntries: previousEntries,
+      requireBackup: true
+    });
+
+    if (!commit.ok) {
+      announce(commit.message, "error");
+      return;
+    }
+
+    if (state.editingId === entryId) {
+      resetLaunchForm();
+    }
+    refreshAll();
+    announce(commit.warningMessage || "Lançamento excluído com sucesso. Se precisar, use Restaurar Backup.", commit.warningMessage ? "error" : "success");
+  }
+
+  function renderDeposit() {
+    const today = startOfDay(new Date());
+    const weekStart = getWeekStart(today);
+    const todayDay = today.getDay();
+    const cards = [];
+
+    ui.depositReferenceLabel.textContent = "Hoje: " + formatDate(todayISO(today));
+
+    if ([1, 2, 3, 4].includes(todayDay)) {
+      const monday = weekStart;
+      const wednesday = addDays(monday, 2);
+      const sources = getEntriesInRange(monday, wednesday).filter((entry) => getEntryDepositTotal(entry) > 0);
+      const total = sumEntriesForDeposit(sources);
+      cards.push(renderDepositCard({
+        title: "Total Provisionado (Segunda a Quarta)",
+        subtitle: rangeLabel(monday, wednesday),
+        total,
+        highlightLabel: "Depósito Quinta-Feira",
+        highlightValue: total,
+        sources
+      }));
+    }
+
+    if ([4, 5, 6, 0, 1].includes(todayDay)) {
+      // Na segunda-feira o bloco usa a janela quinta-domingo da semana anterior.
+      const anchor = todayDay === 1 ? addDays(today, -7) : today;
+      const thursday = addDays(getWeekStart(anchor), 3);
+      const sunday = addDays(getWeekStart(anchor), 6);
+      const sources = getEntriesInRange(thursday, sunday).filter((entry) => getEntryDepositTotal(entry) > 0);
+      const total = sumEntriesForDeposit(sources);
+      cards.push(renderDepositCard({
+        title: "Total Provisionado (Quinta a Domingo)",
+        subtitle: rangeLabel(thursday, sunday),
+        total,
+        highlightLabel: "Depósito Segunda-Feira",
+        highlightValue: total,
+        sources
+      }));
+    }
+
+    ui.depositCards.innerHTML = cards.join("");
+    renderDepositMonthHistory(today);
+    renderDepositArchive(today);
+
+    if (!cards.length) {
+      ui.depositCards.innerHTML = [
+        '<article class="empty-state surface">',
+        '  <strong>Nenhum cálculo disponível.</strong>',
+        '  <p>Os cartões inteligentes aparecem automaticamente conforme o dia da semana atual.</p>',
+        '</article>'
+      ].join("");
+    }
+  }
+
+  function renderDepositMonthHistory(referenceDate) {
+    const baseDate = startOfDay(referenceDate || new Date());
+    const year = baseDate.getFullYear();
+    const month = baseDate.getMonth() + 1;
+    const monthEntries = getEntriesByMonth(year, month)
+      .filter((entry) => getEntryDepositTotal(entry) > 0);
+
+    ui.depositMonthBadge.textContent = MONTH_NAMES[month - 1] + ' de ' + String(year);
+    ui.depositMonthTotal.textContent = formatBRL(sumEntriesForDeposit(monthEntries));
+    ui.depositMonthHistory.innerHTML = monthEntries.map(renderDepositMonthItem).join('');
+    ui.depositMonthEmpty.classList.toggle('hidden', monthEntries.length > 0);
+  }
+
+  function renderDepositMonthItem(entry) {
+    return [
+      '<article class="deposit-month-item">',
+      '  <div class="deposit-month-copy">',
+      '    <div class="deposit-month-head">',
+      '      <strong>' + escapeHtml(entry.igreja) + '</strong>',
+      '      <span>' + escapeHtml(formatDate(entry.data) + ' • ' + entry.diaSemana) + '</span>',
+      '    </div>',
+      '    <div class="deposit-month-chips">',
+      '      <div class="summary-chip"><span>Depósito</span><strong>' + escapeHtml(formatBRL(entry.deposito)) + '</strong></div>',
+      '      <div class="summary-chip"><span>DP</span><strong>' + escapeHtml(formatBRL(entry.dp)) + '</strong></div>',
+      '      <div class="summary-chip"><span>Total</span><strong>' + escapeHtml(formatBRL(getEntryDepositTotal(entry))) + '</strong></div>',
+      '    </div>',
+      '  </div>',
+      '  <button type="button" class="btn small ghost" data-action="edit" data-id="' + escapeHtml(entry.id) + '">Editar</button>',
+      '</article>'
+    ].join('');
+  }
+
+  function renderDepositArchive(referenceDate) {
+    const baseDate = startOfDay(referenceDate || new Date());
+    const archive = buildDepositArchive(baseDate);
+
+    ui.depositArchiveBadge.textContent = 'Atualizado até ' + MONTH_NAMES[baseDate.getMonth()] + ' de ' + String(baseDate.getFullYear());
+    ui.depositArchiveList.innerHTML = archive.map(renderDepositArchiveYear).join('');
+    ui.depositArchiveEmpty.classList.toggle('hidden', archive.length > 0);
+  }
+
+  function buildDepositArchive(referenceDate) {
+    const baseDate = startOfDay(referenceDate || new Date());
+    const currentYear = baseDate.getFullYear();
+    const currentMonth = baseDate.getMonth() + 1;
+    const years = new Map();
+
+    state.entries
+      .filter((entry) => getEntryDepositTotal(entry) > 0)
+      .forEach((entry) => {
+        const parts = getDateParts(entry.data);
+        const yearBucket = years.get(parts.year) || new Map();
+        const monthBucket = yearBucket.get(parts.month) || {
+          month: parts.month,
+          total: 0,
+          count: 0
+        };
+
+        monthBucket.total += getEntryDepositTotal(entry);
+        monthBucket.count += 1;
+        yearBucket.set(parts.month, monthBucket);
+        years.set(parts.year, yearBucket);
+      });
+
+    return Array.from(years.entries()).map(([year, monthMap]) => {
+      let runningTotal = 0;
+      const months = Array.from(monthMap.values())
+        .sort((left, right) => left.month - right.month)
+        .map((monthItem) => {
+          runningTotal += monthItem.total;
+          return {
+            month: monthItem.month,
+            total: monthItem.total,
+            count: monthItem.count,
+            runningTotal
+          };
+        });
+
+      const yearTotal = months.reduce((sum, monthItem) => sum + monthItem.total, 0);
+      const projectionBase = year === currentYear ? currentMonth : 12;
+      const projection = projectionBase > 0 ? (yearTotal / projectionBase) * 12 : yearTotal;
+
+      return {
+        year,
+        yearTotal,
+        projection,
+        closed: year !== currentYear,
+        months
+      };
+    }).sort((left, right) => right.year - left.year);
+  }
+
+  function renderDepositArchiveYear(yearGroup) {
+    return [
+      '<article class="deposit-archive-year">',
+      '  <div class="deposit-archive-head">',
+      '    <div>',
+      '      <h4>' + escapeHtml(String(yearGroup.year)) + '</h4>',
+      '      <span>' + escapeHtml(yearGroup.closed ? 'Ano encerrado' : 'Ano em andamento com projeção') + '</span>',
+      '    </div>',
+      '    <div class="deposit-archive-metrics">',
+      '      <div class="summary-chip"><span>Total do ano</span><strong>' + escapeHtml(formatBRL(yearGroup.yearTotal)) + '</strong></div>',
+      '      <div class="summary-chip"><span>' + escapeHtml(yearGroup.closed ? 'Fechamento anual' : 'Projeção anual') + '</span><strong>' + escapeHtml(formatBRL(yearGroup.closed ? yearGroup.yearTotal : yearGroup.projection)) + '</strong></div>',
+      '    </div>',
+      '  </div>',
+      '  <div class="deposit-archive-months">',
+      yearGroup.months.map(renderDepositArchiveMonth).join(''),
+      '  </div>',
+      '</article>'
+    ].join('');
+  }
+
+  function renderDepositArchiveMonth(monthItem) {
+    return [
+      '<div class="deposit-archive-row">',
+      '  <strong>' + escapeHtml(MONTH_NAMES[monthItem.month - 1]) + '</strong>',
+      '  <span>' + escapeHtml(countLabel(monthItem.count, 'lançamento', 'lançamentos')) + '</span>',
+      '  <span>Total do mês: ' + escapeHtml(formatBRL(monthItem.total)) + '</span>',
+      '  <span>Acumulado anual: ' + escapeHtml(formatBRL(monthItem.runningTotal)) + '</span>',
+      '</div>'
+    ].join('');
+  }
+
+  function renderDepositCard(config) {
+    return [
+      '<article class="deposit-card surface">',
+      '  <div class="deposit-title">',
+      '    <h3>' + escapeHtml(config.title) + '</h3>',
+      '    <span>' + escapeHtml(config.subtitle) + '</span>',
+      '  </div>',
+      '  <strong>' + escapeHtml(formatBRL(config.total)) + '</strong>',
+      '  <div class="deposit-highlight">',
+      '    <span>' + escapeHtml(config.highlightLabel) + '</span>',
+      '    <b>' + escapeHtml(formatBRL(config.highlightValue)) + '</b>',
+      '  </div>',
+      '  <div class="deposit-sources">',
+      '    <span class="deposit-sources-label">Valores vindos de:</span>',
+      '    <div class="deposit-sources-list">',
+      config.sources.length
+        ? config.sources.map(renderDepositSourceItem).join('')
+        : '      <p class="deposit-source-empty">Nenhum lançamento com Depósito ou DP Provisionado nesta janela.</p>',
+      '    </div>',
+      '  </div>',
+      '</article>'
+    ].join("");
+  }
+
+  function renderDepositSourceItem(entry) {
+    return [
+      '<div class="deposit-source-item">',
+      '  <div class="deposit-source-copy">',
+      '    <strong>' + escapeHtml(entry.igreja) + '</strong>',
+      '    <span>' + escapeHtml(formatDate(entry.data) + ' • ' + entry.diaSemana) + '</span>',
+      '    <small>Depósito ' + escapeHtml(formatBRL(entry.deposito)) + ' • DP ' + escapeHtml(formatBRL(entry.dp)) + ' • Fonte ' + escapeHtml(formatBRL(getEntryDepositTotal(entry))) + '</small>',
+      '  </div>',
+      '  <button type="button" class="btn small ghost" data-action="edit" data-id="' + escapeHtml(entry.id) + '">Editar</button>',
+      '</div>'
+    ].join("");
+  }
+
+  function updateReportSelection() {
+    state.report.year = Number(ui.reportYearSelect.value) || new Date().getFullYear();
+    state.report.month = Number(ui.reportMonthSelect.value) || (new Date().getMonth() + 1);
+    state.report.selectedDay = "";
+    renderReports();
+  }
+
+  function populateYearOptions() {
+    const currentYear = new Date().getFullYear();
+    const years = Array.from(new Set(state.entries.map((entry) => getDateParts(entry.data).year).concat(currentYear)))
+      .filter((year) => Number.isInteger(year))
+      .sort((left, right) => right - left);
+
+    if (!years.includes(state.report.year)) {
+      state.report.year = currentYear;
+    }
+
+    ui.reportYearSelect.innerHTML = years.map((year) => {
+      return '<option value="' + String(year) + '">' + String(year) + '</option>';
+    }).join("");
+
+    ui.reportYearSelect.value = String(state.report.year);
+    ui.reportMonthSelect.value = String(state.report.month);
+  }
+
+  function renderReports() {
+    const monthEntries = getEntriesByMonth(state.report.year, state.report.month);
+    const groupedDays = groupEntriesByDate(monthEntries);
+    const selectedGroup = groupedDays.find((group) => group.date === state.report.selectedDay);
+
+    if (!selectedGroup) {
+      state.report.selectedDay = groupedDays.length ? groupedDays[0].date : "";
+    }
+
+    const monthTotal = sumEntries(monthEntries);
+    ui.reportRangeBadge.textContent = MONTH_NAMES[state.report.month - 1] + ' de ' + String(state.report.year);
+    ui.monthTotalValue.textContent = formatBRL(monthTotal);
+    renderMonthBreakdown(monthEntries);
+
+    renderDailyChart(monthEntries, state.report.year, state.report.month);
+    renderMonthDays(groupedDays);
+    renderDayDetail(groupedDays.find((group) => group.date === state.report.selectedDay) || null);
+  }
+
+  function renderMonthBreakdown(entries) {
+    if (!entries.length) {
+      ui.monthBreakdown.innerHTML = '<p class="breakdown-empty">Nenhum lançamento no mês selecionado.</p>';
+      return;
+    }
+
+    const meetingTotal = entries.reduce((sum, entry) => sum + calculateMeetingsTotal(entry.reunioes), 0);
+    const infoTotals = INFO_FIELDS.map((field) => {
+      return { field, total: entries.reduce((sum, entry) => sum + toNumber(entry.informativo[field]), 0) };
+    }).filter((item) => item.total > 0);
+
+    ui.monthBreakdown.innerHTML = [
+      '<div class="summary-grid">',
+      MOVEMENT_FIELDS.map((field) => renderSummaryChip(MOVEMENT_LABELS[field], sumField(entries, field))).join(''),
+      renderSummaryChip('Reuniões', meetingTotal),
+      renderSummaryChip('Lançamentos', entries.length, { plain: true }),
+      '</div>',
+      infoTotals.length
+        ? '<p class="breakdown-subtitle">Informativo do mês</p><div class="summary-grid compact-grid">'
+          + infoTotals.map((item) => renderSummaryChip(INFO_LABELS[item.field], item.total)).join('')
+          + '</div>'
+        : ''
+    ].join('');
+  }
+
+  function renderDailyChart(entries, year, month) {
+    const dayTotals = new Map();
+    entries.forEach((entry) => {
+      const day = getDateParts(entry.data).day;
+      dayTotals.set(day, (dayTotals.get(day) || 0) + entry.totalDay);
+    });
+
+    const totalDays = daysInMonth(year, month);
+    const values = [];
+    for (let day = 1; day <= totalDays; day += 1) {
+      values.push(dayTotals.get(day) || 0);
+    }
+
+    const maxValue = Math.max(...values, 0);
+    // Cores definidas no CSS (variáveis do tema).
+    const neutralColor = 'var(--bar-idle)';
+    const activeColor = 'var(--bar-active)';
+
+    ui.dailyChart.innerHTML = values.map((value, index) => {
+      const day = index + 1;
+      const ratio = maxValue > 0 ? value / maxValue : 0;
+      const height = value > 0 ? Math.max(18, Math.round(ratio * 180) + 24) : 16;
+      const isoDate = toIsoDate(year, month, day);
+      const hasEntries = dayTotals.has(day);
+      const isSelected = isoDate === state.report.selectedDay;
+      return [
+        '<div class="chart-bar' + (hasEntries ? ' clickable' : '') + (isSelected ? ' selected' : '') + '"'
+          + (hasEntries ? ' data-day="' + escapeHtml(isoDate) + '" role="button" tabindex="0"' : '')
+          + ' title="' + escapeHtml(formatDate(isoDate) + ' • ' + formatBRL(value)) + '">',
+        '  <div class="chart-column" style="--bar-height:' + String(height) + 'px;--bar-color:' + activeOrNeutral(value, activeColor, neutralColor) + ';"></div>',
+        '  <span class="chart-label">' + String(day) + '</span>',
+        '</div>'
+      ].join('');
+    }).join('');
+  }
+
+  function activeOrNeutral(value, activeColor, neutralColor) {
+    return value > 0 ? activeColor : neutralColor;
+  }
+
+  function renderMonthDays(groupedDays) {
+    if (!groupedDays.length) {
+      ui.monthDaysList.innerHTML = '';
+      ui.monthDaysEmpty.classList.remove('hidden');
+      return;
+    }
+
+    ui.monthDaysEmpty.classList.add('hidden');
+    ui.monthDaysList.innerHTML = groupedDays.map((group) => {
+      const isActive = group.date === state.report.selectedDay;
+      return [
+        '<button type="button" class="day-row' + (isActive ? ' active' : '') + '" data-day="' + escapeHtml(group.date) + '">',
+        '  <strong>' + escapeHtml(formatDate(group.date)) + '</strong>',
+        '  <span>' + escapeHtml(countLabel(group.entries.length, 'lançamento', 'lançamentos')) + '</span>',
+        '  <small>' + escapeHtml(formatBRL(group.total)) + '</small>',
+        '</button>'
+      ].join('');
+    }).join('');
+  }
+
+  function handleDaySelection(event) {
+    const target = event.target.closest('[data-day]');
+    if (!target) return;
+    state.report.selectedDay = target.dataset.day;
+    renderReports();
+    if (ui.dailyChart.contains(event.target) && window.matchMedia("(max-width: 860px)").matches) {
+      ui.dayDetail.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function renderDayDetail(group) {
+    if (!group) {
+      ui.dayDetail.innerHTML = [
+        '<div class="empty-state">',
+        '  <strong>Selecione um dia com lançamentos.</strong>',
+        '  <p>O resumo completo do dia aparecerá aqui.</p>',
+        '</div>'
+      ].join('');
+      return;
+    }
+
+    if (group.entries.length === 1) {
+      ui.dayDetail.innerHTML = renderSingleDayDetail(group.entries[0]);
+      return;
+    }
+
+    ui.dayDetail.innerHTML = renderGroupedDayDetail(group);
+  }
+
+  function renderSingleDayDetail(entry) {
+    return [
+      '<article class="detail-card">',
+      '  <div class="detail-header">',
+      '    <div>',
+      '      <h3>' + escapeHtml(formatDate(entry.data)) + '</h3>',
+      '      <div class="detail-meta">',
+      '        <span>' + escapeHtml(entry.diaSemana) + '</span>',
+      '        <span>' + escapeHtml(entry.igreja) + '</span>',
+      '      </div>',
+      '    </div>',
+      '    <strong>' + escapeHtml(formatBRL(entry.totalDay)) + '</strong>',
+      '  </div>',
+      '  <div class="summary-grid">',
+      renderSummaryChip('Depósito', entry.deposito),
+      renderSummaryChip('DP', entry.dp),
+      renderSummaryChip('App', entry.app),
+      renderSummaryChip('Débito', entry.debito),
+      renderSummaryChip('Crédito', entry.credito),
+      renderSummaryChip('Boletos', entry.boletos),
+      renderSummaryChip('Reuniões', calculateMeetingsTotal(entry.reunioes)),
+      '    <div class="summary-chip full"><span>Total do Dia</span><strong>' + escapeHtml(formatBRL(entry.totalDay)) + '</strong></div>',
+      '  </div>',
+      renderEntryExtras(entry),
+      '  <div class="detail-actions">',
+      '    <button type="button" class="btn small primary" data-action="edit" data-id="' + escapeHtml(entry.id) + '">Editar este dia</button>',
+      '    <button type="button" class="btn small danger" data-action="delete" data-id="' + escapeHtml(entry.id) + '">Excluir</button>',
+      '  </div>',
+      '</article>'
+    ].join('');
+  }
+  function renderGroupedDayDetail(group) {
+    return [
+      '<article class="group-card">',
+      '  <div class="group-header">',
+      '    <div>',
+      '      <h3>' + escapeHtml(formatDate(group.date)) + '</h3>',
+      '      <div class="detail-meta">',
+      '        <span>' + escapeHtml(countLabel(group.entries.length, 'lançamento', 'lançamentos')) + '</span>',
+      '        <span>Total somado do dia</span>',
+      '      </div>',
+      '    </div>',
+      '    <strong>' + escapeHtml(formatBRL(group.total)) + '</strong>',
+      '  </div>',
+      group.entries.map((entry) => {
+        return [
+          '<article class="detail-card">',
+          '  <div class="detail-header">',
+          '    <div>',
+          '      <h4>' + escapeHtml(entry.igreja) + '</h4>',
+          '      <div class="detail-meta">',
+          '        <span>' + escapeHtml(entry.diaSemana) + '</span>',
+          '        <span>' + escapeHtml(formatDate(entry.data)) + '</span>',
+          '      </div>',
+          '    </div>',
+          '    <strong>' + escapeHtml(formatBRL(entry.totalDay)) + '</strong>',
+          '  </div>',
+          '  <div class="summary-grid compact-grid">',
+          MOVEMENT_FIELDS.filter((field) => toNumber(entry[field]) > 0)
+            .map((field) => renderSummaryChip(MOVEMENT_LABELS[field], entry[field])).join(''),
+          '  </div>',
+          renderEntryExtras(entry),
+          '  <div class="detail-actions">',
+          '    <button type="button" class="btn small primary" data-action="edit" data-id="' + escapeHtml(entry.id) + '">Editar</button>',
+          '    <button type="button" class="btn small danger" data-action="delete" data-id="' + escapeHtml(entry.id) + '">Excluir</button>',
+          '  </div>',
+          '</article>'
+        ].join('');
+      }).join(''),
+      '</article>'
+    ].join('');
+  }
+
+  function commitEntries(nextEntries, options = {}) {
+    const normalizedEntries = sortEntries((Array.isArray(nextEntries) ? nextEntries : []).map(normalizeEntry));
+    const persistResult = persistEntries(normalizedEntries, options);
+
+    if (!persistResult.ok) {
+      return persistResult;
+    }
+
+    state.entries = normalizedEntries;
+    writeTimestamp(LAST_CHANGE_KEY);
+    return {
+      ok: true,
+      warningMessage: persistResult.warningMessage || ""
+    };
+  }
+
+  function persistEntries(entries, options = {}) {
+    const normalizedEntries = sortEntries((Array.isArray(entries) ? entries : []).map(normalizeEntry));
+    let warningMessage = "";
+
+    if (!options.skipBackup) {
+      const backupResult = createBackup(options.backupReason, options.backupEntries);
+      if (!backupResult.ok && options.requireBackup) {
+        return {
+          ok: false,
+          message: "Não foi possível criar a cópia de segurança necessária antes desta alteração. Nenhum dado foi apagado."
+        };
+      }
+      if (backupResult.message) {
+        warningMessage = backupResult.message;
+      }
+    }
+
+    const savePrimary = saveEntries(normalizedEntries);
+    if (!savePrimary.ok) {
+      return {
+        ok: false,
+        message: "Não foi possível salvar os dados no navegador. O conteúdo atual foi mantido sem alterações."
+      };
+    }
+
+    const saveMirrorResult = saveMirrorEntries(normalizedEntries);
+    if (!saveMirrorResult.ok) {
+      warningMessage = warningMessage || "Os dados foram salvos, mas a cópia de segurança local não pôde ser atualizada.";
+    }
+
+    return {
+      ok: true,
+      warningMessage
+    };
+  }
+
+  function loadEntries() {
+    const primary = readEntriesSnapshot(STORAGE_KEY);
+    if (primary.ok && primary.raw !== null) {
+      return sortEntries(primary.entries);
+    }
+
+    if (primary.ok && primary.raw === null) {
+      const mirrorWhenMissing = readEntriesSnapshot(MIRROR_KEY);
+      if (mirrorWhenMissing.ok && mirrorWhenMissing.raw !== null) {
+        repairPrimaryCopies(mirrorWhenMissing.entries);
+        if (mirrorWhenMissing.entries.length) {
+          queueBootMessage("Os lançamentos foram restaurados da cópia local porque o armazenamento principal estava vazio.", "success");
+        }
+        return sortEntries(mirrorWhenMissing.entries);
+      }
+
+      const backupsWhenMissing = readBackupSnapshots();
+      if (backupsWhenMissing.backups.length) {
+        const recoveredWhenMissing = backupsWhenMissing.backups[0].entries;
+        repairPrimaryCopies(recoveredWhenMissing);
+        queueBootMessage("Os lançamentos foram restaurados do histórico de backups porque o armazenamento principal estava vazio.", "success");
+        return sortEntries(recoveredWhenMissing);
+      }
+
+      return [];
+    }
+
+    preserveRecoveryPayload(RECOVERY_MAIN_KEY, {
+      source: STORAGE_KEY,
+      message: primary.message,
+      raw: primary.raw
+    });
+    queueBootMessage("O armazenamento principal apresentou falha de leitura. Tentamos recuperar a última cópia segura automaticamente.", "error");
+
+    const mirror = readEntriesSnapshot(MIRROR_KEY);
+    if (mirror.ok && mirror.raw !== null) {
+      repairPrimaryCopies(mirror.entries);
+      if (mirror.entries.length) {
+        queueBootMessage("Os lançamentos foram recuperados da cópia de segurança local.", "success");
+      }
+      return sortEntries(mirror.entries);
+    }
+
+    const backupState = readBackupSnapshots();
+    if (backupState.backups.length) {
+      const recoveredEntries = backupState.backups[0].entries;
+      repairPrimaryCopies(recoveredEntries);
+      queueBootMessage("Os lançamentos foram recuperados do histórico de backups.", "success");
+      return sortEntries(recoveredEntries);
+    }
+
+    queueBootMessage("Nenhuma cópia de segurança recuperável foi encontrada. Use exportação periódica para proteção extra.", "error");
+    return [];
+  }
+
+  function saveEntries(entries) {
+    return writeJsonKey(STORAGE_KEY, sortEntries(entries));
+  }
+
+  function saveMirrorEntries(entries) {
+    return writeJsonKey(MIRROR_KEY, sortEntries(entries));
+  }
+
+  function loadBackups() {
+    return readBackupSnapshots().backups;
+  }
+
+  function saveBackups(backups) {
+    return writeJsonKey(BACKUP_KEY, dedupeBackups(backups).slice(0, MAX_BACKUPS));
+  }
+
+  function readEntriesSnapshot(key) {
+    const storageResult = readStorageValue(key);
+    if (!storageResult.ok) {
+      return {
+        ok: false,
+        entries: [],
+        raw: "",
+        message: storageResult.message
+      };
+    }
+
+    const raw = storageResult.value;
+    if (raw === null) {
+      return {
+        ok: true,
+        entries: [],
+        raw: null
+      };
+    }
+
+    try {
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) {
+        return {
+          ok: false,
+          entries: [],
+          raw,
+          message: "Formato inválido no armazenamento."
+        };
+      }
+      return {
+        ok: true,
+        entries: parsed.map(normalizeEntry),
+        raw
+      };
+    } catch (error) {
+      return {
+        ok: false,
+        entries: [],
+        raw,
+        message: "JSON inválido no armazenamento."
+      };
+    }
+  }
+
+  function readBackupSnapshots() {
+    const storageResult = readStorageValue(BACKUP_KEY);
+    if (!storageResult.ok) {
+      return {
+        ok: false,
+        backups: [],
+        message: storageResult.message
+      };
+    }
+
+    const raw = storageResult.value;
+    if (!raw) {
+      return {
+        ok: true,
+        backups: []
+      };
+    }
+
+    try {
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) {
+        preserveRecoveryPayload(RECOVERY_BACKUPS_KEY, {
+          source: BACKUP_KEY,
+          message: "Formato inválido no histórico de backups.",
+          raw
+        });
+        return {
+          ok: false,
+          backups: [],
+          message: "O histórico de backups estava em formato inválido."
+        };
+      }
+
+      return {
+        ok: true,
+        backups: parsed.map((backup) => normalizeBackup(backup)).filter(Boolean)
+      };
+    } catch (error) {
+      preserveRecoveryPayload(RECOVERY_BACKUPS_KEY, {
+        source: BACKUP_KEY,
+        message: "JSON inválido no histórico de backups.",
+        raw
+      });
+      return {
+        ok: false,
+        backups: [],
+        message: "O histórico de backups estava corrompido."
+      };
+    }
+  }
+
+  function normalizeBackup(backup) {
+    if (!backup || typeof backup !== "object" || !Array.isArray(backup.entries)) {
+      return null;
+    }
+
+    const entries = backup.entries.map(normalizeEntry);
+    if (!entries.length) {
+      return null;
+    }
+
+    return {
+      id: backup.id ? String(backup.id) : generateId(),
+      createdAt: typeof backup.createdAt === "string" ? backup.createdAt : new Date().toISOString(),
+      reason: typeof backup.reason === "string" && backup.reason.trim() ? backup.reason.trim() : "Backup automático",
+      entries: sortEntries(entries)
+    };
+  }
+
+  function createBackup(reason, entriesToBackup) {
+    const sourceEntries = Array.isArray(entriesToBackup) ? entriesToBackup : state.entries;
+    const normalizedEntries = sourceEntries.map(normalizeEntry);
+    const snapshot = sortEntries(normalizedEntries);
+
+    if (!snapshot.length) {
+      return { ok: true };
+    }
+
+    const backupState = readBackupSnapshots();
+    const backups = backupState.backups.slice();
+    const serializedSnapshot = entriesSignature(snapshot);
+
+    if (backups.length && entriesSignature(backups[0].entries) === serializedSnapshot) {
+      return {
+        ok: true,
+        message: backupState.ok ? "" : "Os dados foram mantidos, mas o histórico de backups anterior precisou ser descartado."
+      };
+    }
+
+    backups.unshift({
+      id: generateId(),
+      createdAt: new Date().toISOString(),
+      reason: reason || "Backup automático",
+      entries: snapshot
+    });
+
+    const saveResult = saveBackups(backups);
+    if (!saveResult.ok) {
+      return {
+        ok: false,
+        message: "Não foi possível atualizar a cópia de segurança local."
+      };
+    }
+
+    return {
+      ok: true,
+      message: backupState.ok ? "" : "Os dados foram mantidos, mas o histórico de backups anterior precisou ser recriado."
+    };
+  }
+
+  function getLatestBackup() {
+    return loadBackups()[0] || null;
+  }
+
+  function restoreLatestBackup() {
+    const backup = getLatestBackup();
+    if (!backup) {
+      announce("Nenhum backup disponível para restaurar.", "error");
+      return;
+    }
+
+    const count = backup.entries.length;
+    const label = formatDateTime(backup.createdAt);
+    if (!window.confirm("Restaurar o último backup com " + countLabel(count, "lançamento", "lançamentos") + " salvo em " + label + "?")) {
+      return;
+    }
+
+    if (state.entries.length) {
+      const currentBackup = createBackup("Estado antes de restaurar backup", state.entries);
+      if (!currentBackup.ok) {
+        announce("Não foi possível proteger o estado atual antes da restauração. Nenhuma alteração foi feita.", "error");
+        return;
+      }
+    }
+
+    const commit = commitEntries(backup.entries, { skipBackup: true });
+    if (!commit.ok) {
+      announce(commit.message, "error");
+      return;
+    }
+
+    clearHistoryFilters({ silent: true });
+    state.report.selectedDay = "";
+    refreshAll();
+    resetLaunchForm();
+    announce(commit.warningMessage || "Backup restaurado com sucesso.", commit.warningMessage ? "error" : "success");
+  }
+
+  function updateRecoveryUi() {
+    const backup = getLatestBackup();
+    const hasBackup = Boolean(backup);
+
+    ui.restoreBackupButton.disabled = !hasBackup;
+    ui.restoreBackupButton.setAttribute("aria-disabled", hasBackup ? "false" : "true");
+
+    if (!hasBackup) {
+      ui.backupStatus.textContent = "Sem backup disponível ainda. O app passará a guardar cópias automáticas antes de exclusões e alterações.";
+      return;
+    }
+
+    ui.backupStatus.innerHTML = [
+      '<strong>Último backup:</strong> ',
+      escapeHtml(formatDateTime(backup.createdAt)),
+      ' • ',
+      escapeHtml(countLabel(backup.entries.length, "lançamento", "lançamentos")),
+      ' • ',
+      escapeHtml(backup.reason)
+    ].join("");
+  }
+
+  function ensureProtectionCopies() {
+    if (!state.entries.length) {
+      return;
+    }
+
+    const mirror = readEntriesSnapshot(MIRROR_KEY);
+    if (!mirror.ok || entriesSignature(mirror.entries) !== entriesSignature(state.entries)) {
+      saveMirrorEntries(state.entries);
+    }
+
+    const backups = loadBackups();
+    if (!backups.length) {
+      createBackup("Cópia de segurança inicial", state.entries);
+      updateRecoveryUi();
+    }
+  }
+
+  function readStorageValue(key) {
+    try {
+      return {
+        ok: true,
+        value: window.localStorage.getItem(key)
+      };
+    } catch (error) {
+      return {
+        ok: false,
+        value: null,
+        message: "O navegador bloqueou o acesso ao armazenamento local."
+      };
+    }
+  }
+
+  function writeJsonKey(key, value) {
+    try {
+      window.localStorage.setItem(key, JSON.stringify(value));
+      return { ok: true };
+    } catch (error) {
+      return { ok: false };
+    }
+  }
+
+  function repairPrimaryCopies(entries) {
+    saveEntries(entries);
+    saveMirrorEntries(entries);
+  }
+
+  function preserveRecoveryPayload(key, payload) {
+    if (!payload || !payload.raw) {
+      return;
+    }
+
+    writeJsonKey(key, {
+      capturedAt: new Date().toISOString(),
+      source: payload.source || "",
+      message: payload.message || "",
+      raw: payload.raw
+    });
+  }
+
+  function loadRecoveryPayload(key) {
+    const storageResult = readStorageValue(key);
+    if (!storageResult.ok || !storageResult.value) {
+      return null;
+    }
+
+    try {
+      const parsed = JSON.parse(storageResult.value);
+      return parsed && typeof parsed === "object" ? parsed : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function queueBootMessage(message, tone) {
+    if (ui.toast) {
+      announce(message, tone);
+      return;
+    }
+
+    bootMessages.push({
+      message,
+      tone: tone === "success" ? "success" : "error"
+    });
+  }
+
+  function flushBootMessages() {
+    bootMessages.forEach((item, index) => {
+      window.setTimeout(() => {
+        announce(item.message, item.tone);
+      }, index * 3200);
+    });
+  }
+
+  function entriesSignature(entries) {
+    return JSON.stringify(sortEntries((Array.isArray(entries) ? entries : []).map(normalizeEntry)));
+  }
+
+  function dedupeBackups(backups) {
+    const seen = new Set();
+    return backups.map((backup) => normalizeBackup(backup)).filter(Boolean).filter((backup) => {
+      const signature = entriesSignature(backup.entries);
+      if (seen.has(signature)) {
+        return false;
+      }
+      seen.add(signature);
+      return true;
+    });
+  }
+
+  function buildBackupBundle() {
+    return {
+      app: "SAGRADO",
+      version: EXPORT_VERSION,
+      exportedAt: new Date().toISOString(),
+      entries: sortEntries(state.entries),
+      backups: loadBackups(),
+      recovery: {
+        main: loadRecoveryPayload(RECOVERY_MAIN_KEY),
+        backups: loadRecoveryPayload(RECOVERY_BACKUPS_KEY)
+      }
+    };
+  }
+
+  function backupBaseName() {
+    return "sagrado-backup-" + todayISO().replace(/-/g, "");
+  }
+
+  function exportDataBackup() {
+    if (!state.entries.length) {
+      announce("Não há lançamentos para exportar ainda.", "error");
+      return;
+    }
+    downloadFile(backupBaseName() + ".json", JSON.stringify(buildBackupBundle(), null, 2), "application/json");
+    markExported();
+    announce("Backup baixado. Guarde o arquivo em um lugar seguro (Drive, e-mail ou WhatsApp).", "success");
+  }
+
+  // Celulares só compartilham alguns tipos de arquivo; .txt é aceito por WhatsApp, e-mail e Drive.
+  function buildShareFile() {
+    const json = JSON.stringify(buildBackupBundle(), null, 2);
+    return new File([json], backupBaseName() + ".txt", { type: "text/plain" });
+  }
+
+  function detectFileShare() {
+    try {
+      if (!navigator.share || !navigator.canShare) return false;
+      const probe = new File(["{}"], "teste.txt", { type: "text/plain" });
+      return navigator.canShare({ files: [probe] });
+    } catch (error) {
+      return false;
+    }
+  }
+
+  async function shareDataBackup() {
+    if (!state.entries.length) {
+      announce("Não há lançamentos para enviar ainda.", "error");
+      return;
+    }
+
+    if (!state.canShareFiles) {
+      exportDataBackup();
+      return;
+    }
+
+    const file = buildShareFile();
+    try {
+      await navigator.share({
+        files: [file],
+        title: "Backup SAGRADO",
+        text: "Backup do SAGRADO de " + formatDate(todayISO()) + " (" + countLabel(state.entries.length, "lançamento", "lançamentos") + ")."
+      });
+      markExported();
+      announce("Backup enviado. Para recuperar, use Importar Backup com este arquivo.", "success");
+    } catch (error) {
+      if (error && error.name === "AbortError") {
+        return;
+      }
+      exportDataBackup();
+    }
+  }
+
+  function writeTimestamp(key) {
+    try {
+      window.localStorage.setItem(key, new Date().toISOString());
+    } catch (error) {
+      // Sem armazenamento: o lembrete continua aparecendo, o que é o comportamento seguro.
+    }
+  }
+
+  function readTimestamp(key) {
+    const stored = readStorageValue(key);
+    if (!stored.ok || !stored.value) return null;
+    const time = Date.parse(stored.value);
+    return Number.isNaN(time) ? null : time;
+  }
+
+  function markExported() {
+    writeTimestamp(LAST_EXPORT_KEY);
+    updateBackupReminder();
+  }
+
+  function updateBackupReminder() {
+    const lastExport = readTimestamp(LAST_EXPORT_KEY);
+    const lastChange = readTimestamp(LAST_CHANGE_KEY);
+    const hasEntries = state.entries.length > 0;
+
+    if (ui.exportStatus) {
+      ui.exportStatus.innerHTML = lastExport
+        ? '<strong>Último backup fora do aparelho:</strong> ' + escapeHtml(formatDateTime(new Date(lastExport).toISOString()))
+        : 'Nenhum backup foi guardado fora deste aparelho ainda. Use Enviar ou Exportar Backup.';
+    }
+
+    const daysSince = lastExport ? Math.floor((Date.now() - lastExport) / 86400000) : null;
+    const changedSince = !lastExport || !lastChange || lastChange > lastExport;
+    const show = hasEntries && changedSince && (lastExport === null || daysSince >= REMINDER_DAYS);
+
+    ui.backupReminder.classList.toggle("hidden", !show);
+    if (!show) return;
+
+    if (lastExport === null) {
+      ui.backupReminderTitle.textContent = "Guarde uma cópia dos lançamentos";
+      ui.backupReminderText.textContent = "Os dados estão só neste aparelho. Se o navegador for limpo ou o celular trocado, eles se perdem.";
+    } else {
+      ui.backupReminderTitle.textContent = "Seu último backup foi há " + countLabel(daysSince, "dia", "dias");
+      ui.backupReminderText.textContent = "Há lançamentos novos desde então. Envie uma cópia para o Drive, e-mail ou WhatsApp.";
+    }
+  }
+
+  // ---------- Campos de dinheiro (estilo app de banco) ----------
+
+  function handleMoneyInput(event) {
+    const input = event.target;
+    const digits = input.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, MONEY_MAX_DIGITS);
+    input.value = digits ? formatMoneyInput(Number(digits) / 100) : "";
+    moveCaretToEnd(input);
+    updateComputedBlocks();
+  }
+
+  function moveCaretToEnd(input) {
+    const length = input.value.length;
+    try {
+      input.setSelectionRange(length, length);
+    } catch (error) {
+      // Alguns navegadores não permitem mover o cursor; sem problema.
+    }
+  }
+
+  function formatMoneyInput(value) {
+    const number = toNumber(value);
+    if (!number) return "";
+    return new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(number);
+  }
+
+  function parseMoney(value) {
+    const text = String(value || "").trim();
+    if (!text) return 0;
+    const parsed = Number(text.replace(/\./g, "").replace(",", "."));
+    return Number.isFinite(parsed) ? Math.round(parsed * 100) / 100 : 0;
+  }
+
+  function downloadFile(fileName, content, mimeType) {
+    const blob = new Blob([content], { type: mimeType });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = fileName;
+    link.style.display = "none";
+    document.body.appendChild(link);
+    link.click();
+    // Revogar só depois que o navegador iniciar o download (Safari/Firefox).
+    window.setTimeout(() => {
+      window.URL.revokeObjectURL(url);
+      link.remove();
+    }, 1500);
+  }
+
+  function exportMonthCsv() {
+    const year = state.report.year;
+    const month = state.report.month;
+    const entries = getEntriesByMonth(year, month).slice().sort((left, right) => {
+      if (left.data !== right.data) return left.data < right.data ? -1 : 1;
+      return left.igreja.localeCompare(right.igreja, "pt-BR");
+    });
+
+    if (!entries.length) {
+      announce("Não há lançamentos no mês selecionado para exportar.", "error");
+      return;
+    }
+
+    const header = ["Data", "Dia", "Igreja"]
+      .concat(MOVEMENT_FIELDS.map((field) => MOVEMENT_LABELS[field]))
+      .concat(["Total do Dia"])
+      .concat(MEETING_FIELDS.map((field) => "Reunião " + MEETING_LABELS[field]))
+      .concat(["Total Reuniões"])
+      .concat(INFO_FIELDS.map((field) => INFO_LABELS[field]));
+
+    const rows = entries.map((entry) => {
+      return [formatDate(entry.data), entry.diaSemana, entry.igreja]
+        .concat(MOVEMENT_FIELDS.map((field) => csvNumber(entry[field])))
+        .concat([csvNumber(entry.totalDay)])
+        .concat(MEETING_FIELDS.map((field) => csvNumber(entry.reunioes[field])))
+        .concat([csvNumber(calculateMeetingsTotal(entry.reunioes))])
+        .concat(INFO_FIELDS.map((field) => csvNumber(entry.informativo[field])));
+    });
+
+    const totals = ["", "", "TOTAL"]
+      .concat(MOVEMENT_FIELDS.map((field) => csvNumber(sumField(entries, field))))
+      .concat([csvNumber(sumEntries(entries))])
+      .concat(MEETING_FIELDS.map((field) => csvNumber(entries.reduce((sum, entry) => sum + toNumber(entry.reunioes[field]), 0))))
+      .concat([csvNumber(entries.reduce((sum, entry) => sum + calculateMeetingsTotal(entry.reunioes), 0))])
+      .concat(INFO_FIELDS.map((field) => csvNumber(entries.reduce((sum, entry) => sum + toNumber(entry.informativo[field]), 0))));
+
+    const csv = [header].concat(rows).concat([totals])
+      .map((row) => row.map(csvCell).join(";"))
+      .join("\r\n");
+
+    const fileName = "sagrado-" + String(year) + "-" + String(month).padStart(2, "0") + ".csv";
+    // BOM para o Excel reconhecer acentos em UTF-8.
+    downloadFile(fileName, "﻿" + csv, "text/csv;charset=utf-8");
+    announce("Planilha de " + MONTH_NAMES[month - 1] + " exportada.", "success");
+  }
+
+  function csvNumber(value) {
+    return toNumber(value).toFixed(2).replace(".", ",");
+  }
+
+  function csvCell(value) {
+    const text = String(value);
+    return /[";\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+  }
+
+  function sumField(entries, field) {
+    return entries.reduce((total, entry) => total + toNumber(entry[field]), 0);
+  }
+
+  function triggerImportBackup() {
+    ui.importBackupInput.value = "";
+    ui.importBackupInput.click();
+  }
+
+  async function handleImportBackupFile(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) {
+      return;
+    }
+
+    try {
+      const raw = await file.text();
+      const imported = parseImportBundle(raw);
+      const skippedNote = imported.skipped
+        ? "\n\nAtenção: " + countLabel(imported.skipped, "registro sem data válida será ignorado", "registros sem data válida serão ignorados") + "."
+        : "";
+      if (!window.confirm("Importar este backup com " + countLabel(imported.entries.length, "lançamento", "lançamentos") + " e substituir os lançamentos atuais? O estado atual será protegido antes da troca." + skippedNote)) {
+        return;
+      }
+
+      if (state.entries.length) {
+        const currentBackup = createBackup("Antes de importar backup", state.entries);
+        if (!currentBackup.ok) {
+          announce("Não foi possível proteger o estado atual antes da importação. Nenhuma alteração foi feita.", "error");
+          return;
+        }
+      }
+
+      const commit = commitEntries(imported.entries, { skipBackup: true });
+      if (!commit.ok) {
+        announce(commit.message, "error");
+        return;
+      }
+
+      if (imported.backups.length) {
+        const mergedBackups = dedupeBackups(loadBackups().concat(imported.backups));
+        const saveBackupsResult = saveBackups(mergedBackups);
+        if (!saveBackupsResult.ok) {
+          refreshAll();
+          resetLaunchForm();
+          announce("Os lançamentos foram importados, mas o histórico de backups não pôde ser atualizado por completo.", "error");
+          return;
+        }
+      }
+
+      clearHistoryFilters({ silent: true });
+      state.report.selectedDay = "";
+      refreshAll();
+      resetLaunchForm();
+      announce(commit.warningMessage || "Backup importado com sucesso.", commit.warningMessage ? "error" : "success");
+    } catch (error) {
+      announce("O arquivo selecionado não é um backup válido do SAGRADO.", "error");
+    } finally {
+        ui.importBackupInput.value = "";
+    }
+  }
+
+  function parseImportBundle(raw) {
+    const parsed = JSON.parse(raw);
+
+    // Registros sem data válida são ignorados para não caírem no dia de hoje por engano.
+    const keepDated = (list) => list.filter((item) => item && typeof item === "object" && isValidIsoDate(item.data));
+
+    if (Array.isArray(parsed)) {
+      const entriesFromArray = sortEntries(keepDated(parsed).map(normalizeEntry));
+      if (!entriesFromArray.length) {
+        throw new Error("empty");
+      }
+      return {
+        entries: entriesFromArray,
+        backups: [],
+        skipped: parsed.length - entriesFromArray.length
+      };
+    }
+
+    if (!parsed || typeof parsed !== "object") {
+      throw new Error("invalid");
+    }
+
+    const rawEntries = Array.isArray(parsed.entries) ? parsed.entries : [];
+    const importedEntries = sortEntries(keepDated(rawEntries).map(normalizeEntry));
+    const importedBackups = Array.isArray(parsed.backups) ? dedupeBackups(parsed.backups) : [];
+
+    if (importedEntries.length) {
+      return {
+        entries: importedEntries,
+        backups: importedBackups,
+        skipped: rawEntries.length - importedEntries.length
+      };
+    }
+
+    if (importedBackups.length) {
+      return {
+        entries: importedBackups[0].entries,
+        backups: importedBackups
+      };
+    }
+
+    throw new Error("empty");
+  }
+
+  function normalizeEntry(entry) {
+    const normalized = entry && typeof entry === 'object' ? entry : {};
+    const informativo = normalized.informativo && typeof normalized.informativo === 'object' ? normalized.informativo : {};
+    const reunioes = normalized.reunioes && typeof normalized.reunioes === 'object' ? normalized.reunioes : {};
+    const data = isValidIsoDate(normalized.data) ? normalized.data : todayISO();
+    const movementValues = {
+      deposito: toNumber(normalized.deposito),
+      dp: toNumber(normalized.dp),
+      app: toNumber(normalized.app),
+      debito: toNumber(normalized.debito),
+      credito: toNumber(normalized.credito),
+      boletos: toNumber(normalized.boletos)
+    };
+
+    return {
+      id: normalized.id ? String(normalized.id) : generateId(),
+      igreja: String(normalized.igreja || '').trim(),
+      data,
+      diaSemana: weekdayPt(data),
+      deposito: movementValues.deposito,
+      dp: movementValues.dp,
+      app: movementValues.app,
+      debito: movementValues.debito,
+      credito: movementValues.credito,
+      boletos: movementValues.boletos,
+      informativo: {
+        folha: toNumber(informativo.folha),
+        ofEbi: toNumber(informativo.ofEbi),
+        jornal: toNumber(informativo.jornal),
+        ofFju: toNumber(informativo.ofFju),
+        biblia: toNumber(informativo.biblia),
+        literatura: toNumber(informativo.literatura),
+        cracha: toNumber(informativo.cracha)
+      },
+      reunioes: {
+        h08: toNumber(reunioes.h08),
+        h10: toNumber(reunioes.h10),
+        h12: toNumber(reunioes.h12),
+        h15: toNumber(reunioes.h15),
+        h19: toNumber(reunioes.h19),
+        h1930: toNumber(reunioes.h1930)
+      },
+      totalDay: calculateMovementTotal(movementValues),
+      createdAt: normalized.createdAt || new Date().toISOString()
+    };
+  }
+
+  function loadTheme() {
+    const stored = readStorageValue(THEME_KEY);
+    return stored.ok && stored.value === 'light' ? 'light' : 'dark';
+  }
+
+  function saveTheme(theme) {
+    try {
+      window.localStorage.setItem(THEME_KEY, theme);
+    } catch (error) {
+      // Sem armazenamento disponível: o tema vale apenas para esta sessão.
+    }
+  }
+
+  function formatBRL(value) {
+    return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(toNumber(value));
+  }
+
+  function formatPlainNumber(value) {
+    return new Intl.NumberFormat('pt-BR', {
+      minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
+      maximumFractionDigits: 2
+    }).format(toNumber(value));
+  }
+
+  function todayISO(date = new Date()) {
+    const current = startOfDay(date);
+    return toIsoDate(current.getFullYear(), current.getMonth() + 1, current.getDate());
+  }
+
+  function toNumber(value) {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : 0;
+  }
+
+  function weekdayPt(value) {
+    const date = value instanceof Date ? startOfDay(value) : parseIsoDate(value);
+    return date ? DAY_NAMES[date.getDay()] : '';
+  }
+
+  function formatDate(isoDate) {
+    const date = parseIsoDate(isoDate);
+    return date
+      ? new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(date)
+      : '--';
+  }
+
+  function formatDateTime(value) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) {
+      return "--";
+    }
+    return new Intl.DateTimeFormat("pt-BR", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit"
+    }).format(date);
+  }
+
+  function parseIsoDate(value) {
+    if (!isValidIsoDate(value)) return null;
+    const [year, month, day] = value.split('-').map((part) => Number(part));
+    return new Date(year, month - 1, day);
+  }
+
+  function isValidIsoDate(value) {
+    return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
+  }
+
+  function calculateMovementTotal(values) {
+    return MOVEMENT_FIELDS.reduce((total, field) => total + toNumber(values[field]), 0);
+  }
+
+  function calculateMeetingsTotal(values) {
+    return MEETING_FIELDS.reduce((total, field) => total + toNumber(values[field]), 0);
+  }
+
+  function findEntryById(entryId) {
+    return state.entries.find((entry) => entry.id === entryId) || null;
+  }
+
+  function sortEntries(entries) {
+    return entries.slice().sort((left, right) => {
+      if (left.data !== right.data) {
+        return left.data < right.data ? 1 : -1;
+      }
+      const leftCreated = Date.parse(left.createdAt) || 0;
+      const rightCreated = Date.parse(right.createdAt) || 0;
+      return rightCreated - leftCreated;
+    });
+  }
+
+  function countLabel(value, singular, plural) {
+    return String(value) + ' ' + (value === 1 ? singular : plural);
+  }
+
+  function sumEntries(entries) {
+    return entries.reduce((total, entry) => total + toNumber(entry.totalDay), 0);
+  }
+
+  function sumEntriesForDeposit(entries) {
+    return entries.reduce((total, entry) => total + getEntryDepositTotal(entry), 0);
+  }
+
+  function getEntryDepositTotal(entry) {
+    return toNumber(entry.deposito) + toNumber(entry.dp);
+  }
+  function getEntriesByMonth(year, month) {
+    return state.entries.filter((entry) => {
+      const parts = getDateParts(entry.data);
+      return parts.year === year && parts.month === month;
+    });
+  }
+
+  function groupEntriesByDate(entries) {
+    const groups = new Map();
+    entries.forEach((entry) => {
+      const current = groups.get(entry.data) || [];
+      current.push(entry);
+      groups.set(entry.data, current);
+    });
+
+    return Array.from(groups.entries()).map(([date, groupEntries]) => {
+      const ordered = sortEntries(groupEntries);
+      return {
+        date,
+        entries: ordered,
+        total: sumEntries(ordered)
+      };
+    }).sort((left, right) => left.date < right.date ? 1 : -1);
+  }
+
+  function handleStorageErrorFallback() {
+    state.entries = loadEntries();
+    refreshAll();
+    announce('Houve um problema ao ler os dados atualizados. O app tentou recuperar a última cópia segura disponível.', 'error');
+  }
+
+  function generateId() {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+      return window.crypto.randomUUID();
+    }
+    return 'entry-' + Date.now() + '-' + Math.random().toString(16).slice(2, 10);
+  }
+
+  function announce(message, tone) {
+    ui.toast.textContent = message;
+    ui.toast.className = 'toast ' + (tone === 'error' ? 'error' : 'success');
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => {
+      ui.toast.className = 'toast hidden';
+    }, 2800);
+  }
+
+  function getDateParts(isoDate) {
+    const date = parseIsoDate(isoDate) || new Date();
+    return { year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate() };
+  }
+
+  function daysInMonth(year, month) {
+    return new Date(year, month, 0).getDate();
+  }
+
+  function getWeekStart(date) {
+    const current = startOfDay(date);
+    const day = current.getDay();
+    const diff = day === 0 ? -6 : 1 - day;
+    return addDays(current, diff);
+  }
+
+  function addDays(date, amount) {
+    const next = new Date(date);
+    next.setDate(next.getDate() + amount);
+    return startOfDay(next);
+  }
+
+  function startOfDay(date) {
+    const next = new Date(date);
+    next.setHours(0, 0, 0, 0);
+    return next;
+  }
+
+  function getEntriesInRange(start, end) {
+    const startTime = startOfDay(start).getTime();
+    const endTime = startOfDay(end).getTime();
+    return state.entries.filter((entry) => {
+      const current = parseIsoDate(entry.data);
+      if (!current) return false;
+      const currentTime = current.getTime();
+      return currentTime >= startTime && currentTime <= endTime;
+    });
+  }
+
+  function rangeLabel(start, end) {
+    return formatDate(todayISO(start)) + ' até ' + formatDate(todayISO(end));
+  }
+
+  function toIsoDate(year, month, day) {
+    return [
+      String(year).padStart(4, '0'),
+      String(month).padStart(2, '0'),
+      String(day).padStart(2, '0')
+    ].join('-');
+  }
+
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  window.addEventListener('storage', (event) => {
+    if (event.key === STORAGE_KEY) {
+      try {
+        state.entries = loadEntries();
+        refreshAll();
+      } catch (error) {
+        handleStorageErrorFallback();
+      }
+    }
+    if (event.key === BACKUP_KEY) {
+      updateRecoveryUi();
+    }
+    if (event.key === LAST_EXPORT_KEY) {
+      updateBackupReminder();
+    }
+    if (event.key === THEME_KEY) {
+      state.theme = loadTheme();
+      applyTheme(state.theme);
+      renderReports();
+    }
   });
+})();
+
+
+
+
+
+
+
+
+
+
 </script>
+</head>
+<body data-theme="dark">
+  <div class="app-shell">
+    <header class="app-header surface">
+      <div>
+        <p class="eyebrow">Gestão financeira da igreja</p>
+        <h1>SAGRADO 🙏</h1>
+        <p class="subtitle">Controle financeiro offline com lançamentos diários, depósitos inteligentes e totais mensais.</p>
+      </div>
+      <button type="button" class="btn ghost" id="themeToggle" aria-label="Alternar tema">Escuro</button>
+    </header>
+
+    <div class="toast hidden" id="toast" aria-live="polite"></div>
+
+    <main class="main-content">
+      <section class="tab-panel active" data-tab="inicio" aria-labelledby="tabInicio">
+        <div class="stack">
+          <article class="backup-reminder hidden" id="backupReminder" role="status">
+            <span class="backup-reminder-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 5 6.2v5.3c0 4.3 2.9 7.7 7 9 4.1-1.3 7-4.7 7-9V6.2Z"/><path d="M12 8.5v4.5"/><path d="M12 16.2h.01"/></svg></span>
+            <div class="backup-reminder-copy">
+              <strong id="backupReminderTitle">Guarde uma cópia dos lançamentos</strong>
+              <p id="backupReminderText"></p>
+            </div>
+            <div class="backup-reminder-actions">
+              <button type="button" class="btn primary small hidden" id="reminderShareButton">Enviar backup</button>
+              <button type="button" class="btn ghost small" id="reminderExportButton">Baixar backup</button>
+            </div>
+          </article>
+          <article class="hero surface">
+            <div>
+              <p class="eyebrow">Início</p>
+              <h2>Bem-vindo ao controle financeiro da igreja.</h2>
+              <p class="hero-copy">Acompanhe os lançamentos do dia, visualize depósitos provisionados e consulte relatórios mensais em uma interface simples e responsiva.</p>
+            </div>
+            <div class="hero-metrics">
+              <div class="metric">
+                <span>Total do mês</span>
+                <strong id="homeMonthTotal">R$ 0,00</strong>
+              </div>
+              <div class="metric-row">
+                <div class="metric metric-small">
+                  <span>Depósito + DP no mês</span>
+                  <strong id="homeMonthDeposit">R$ 0,00</strong>
+                </div>
+                <div class="metric metric-small">
+                  <span>Lançamentos salvos</span>
+                  <strong id="homeEntryCount">0</strong>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <section class="card-grid" aria-label="Atalhos principais">
+            <button type="button" class="nav-card surface" data-go-tab="lancamento">
+              <span class="nav-card-tag" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg></span>
+              <strong>Lançamento Diário</strong>
+              <p>Registrar a movimentação completa do dia.</p>
+            </button>
+            <button type="button" class="nav-card surface" data-go-tab="deposito">
+              <span class="nav-card-tag" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5 12 5l8.5 4.5"/><path d="M5 10v7.5M9.7 10v7.5M14.3 10v7.5M19 10v7.5"/><path d="M3.5 20h17"/></svg></span>
+              <strong>Depósito</strong>
+              <p>Consultar os provisionamentos automáticos da semana.</p>
+            </button>
+            <button type="button" class="nav-card surface" data-go-tab="historico">
+              <span class="nav-card-tag" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4.5v4h4"/><path d="M12 8v4.2l2.8 1.8"/></svg></span>
+              <strong>Histórico</strong>
+              <p>Filtrar e editar registros já salvos.</p>
+            </button>
+            <button type="button" class="nav-card surface" data-go-tab="total">
+              <span class="nav-card-tag" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6.5" rx="1"/><rect x="10.5" y="6.5" width="3" height="11" rx="1"/><rect x="15.5" y="13.5" width="3" height="4" rx="1"/></svg></span>
+              <strong>Total Mensais</strong>
+              <p>Ver evolução diária e totais do mês selecionado.</p>
+            </button>
+          </section>
+
+          <article class="info-note surface">
+            <strong>Observação</strong>
+            <p>Este sistema serve para o controle financeiro da igreja, com registro de lançamentos diários, acompanhamento de depósitos e relatórios mensais salvos localmente no navegador.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="tab-panel" data-tab="lancamento" aria-labelledby="tabLancamento">
+        <div class="stack">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Lançamento Diário</p>
+              <h2 id="launchSectionTitle">Novo lançamento</h2>
+            </div>
+            <span class="section-badge" id="launchModeBadge">Modo cadastro</span>
+          </div>
+
+          <form id="launchForm" class="stack" novalidate>
+            <article class="surface section-card">
+              <div class="section-head compact">
+                <div>
+                  <h3>Identificação</h3>
+                  <p>Dados principais do lançamento.</p>
+                </div>
+              </div>
+
+              <div class="field-grid field-grid-3">
+                <label class="field">
+                  <span>Igreja</span>
+                  <input type="text" name="igreja" id="igrejaInput" placeholder="Nome da igreja" list="igrejaSuggestions" autocomplete="off" required>
+                  <datalist id="igrejaSuggestions"></datalist>
+                </label>
+                <label class="field">
+                  <span>Data</span>
+                  <input type="date" name="data" id="dataInput" required>
+                </label>
+                <label class="field">
+                  <span>Dia da Semana</span>
+                  <select name="diaSemana" id="diaSemanaInput" disabled>
+                    <option value="">Selecione uma data</option>
+                    <option value="Domingo">Domingo</option>
+                    <option value="Segunda">Segunda</option>
+                    <option value="Terça">Terça</option>
+                    <option value="Quarta">Quarta</option>
+                    <option value="Quinta">Quinta</option>
+                    <option value="Sexta">Sexta</option>
+                    <option value="Sábado">Sábado</option>
+                  </select>
+                </label>
+              </div>
+            </article>
+
+            <article class="surface section-card">
+              <div class="section-head compact">
+                <div>
+                  <h3>Movimentações Financeiras</h3>
+                  <p>Valores considerados no total do dia.</p>
+                </div>
+              </div>
+
+              <div class="field-grid field-grid-3">
+                <label class="field">
+                  <span>Depósito</span>
+                  <input type="text" inputmode="numeric" autocomplete="off" data-money name="deposito" placeholder="0,00">
+                </label>
+                <label class="field">
+                  <span>DP Provisionado</span>
+                  <input type="text" inputmode="numeric" autocomplete="off" data-money name="dp" placeholder="0,00">
+                </label>
+                <label class="field">
+                  <span>App</span>
+                  <input type="text" inputmode="numeric" autocomplete="off" data-money name="app" placeholder="0,00">
+                </label>
+                <label class="field">
+                  <span>Débito</span>
+                  <input type="text" inputmode="numeric" autocomplete="off" data-money name="debito" placeholder="0,00">
+                </label>
+                <label class="field">
+                  <span>Crédito</span>
+                  <input type="text" inputmode="numeric" autocomplete="off" data-money name="credito" placeholder="0,00">
+                </label>
+                <label class="field">
+                  <span>Boletos</span>
+                  <input type="text" inputmode="numeric" autocomplete="off" data-money name="boletos" placeholder="0,00">
+                </label>
+              </div>
+            </article>
+
+            <article class="surface total-card">
+              <span>Total do Dia</span>
+              <strong id="totalDayValue">R$ 0,00</strong>
+            </article>
+
+            <article class="surface section-card">
+              <div class="section-head compact">
+                <div>
+                  <h3>Informativo</h3>
+                  <p>Campos informativos sem impacto no total do dia.</p>
+                </div>
+              </div>
+
+              <div class="field-grid field-grid-4">
+                <label class="field">
+                  <span>Folha</span>
+                  <input type="text" inputmode="numeric" autocomplete="off" data-money name="folha" placeholder="0,00">
+                </label>
+                <label class="field">
+                  <span>OF EBI</span>
+                  <input type="text" inputmode="numeric" autocomplete="off" data-money name="ofEbi" placeholder="0,00">
+                </label>
+                <label class="field">
+                  <span>Jornal EBI</span>
+                  <input type="text" inputmode="numeric" autocomplete="off" data-money name="jornal" placeholder="0,00">
+                </label>
+                <label class="field">
+                  <span>OF FJU</span>
+                  <input type="text" inputmode="numeric" autocomplete="off" data-money name="ofFju" placeholder="0,00">
+                </label>
+                <label class="field">
+                  <span>Bíblia</span>
+                  <input type="text" inputmode="numeric" autocomplete="off" data-money name="biblia" placeholder="0,00">
+                </label>
+                <label class="field">
+                  <span>Literatura</span>
+                  <input type="text" inputmode="numeric" autocomplete="off" data-money name="literatura" placeholder="0,00">
+                </label>
+                <label class="field">
+                  <span>Crachá</span>
+                  <input type="text" inputmode="numeric" autocomplete="off" data-money name="cracha" placeholder="0,00">
+                </label>
+              </div>
+            </article>
+
+            <article class="surface section-card">
+              <div class="section-head compact">
+                <div>
+                  <h3>Horários Reuniões</h3>
+                  <p>Valor registrado por horário (não entra no total do dia).</p>
+                </div>
+              </div>
+
+              <div class="field-grid field-grid-3">
+                <label class="field">
+                  <span>08h</span>
+                  <input type="text" inputmode="numeric" autocomplete="off" data-money name="h08" placeholder="0,00">
+                </label>
+                <label class="field">
+                  <span>10h</span>
+                  <input type="text" inputmode="numeric" autocomplete="off" data-money name="h10" placeholder="0,00">
+                </label>
+                <label class="field">
+                  <span>12h</span>
+                  <input type="text" inputmode="numeric" autocomplete="off" data-money name="h12" placeholder="0,00">
+                </label>
+                <label class="field">
+                  <span>15h</span>
+                  <input type="text" inputmode="numeric" autocomplete="off" data-money name="h15" placeholder="0,00">
+                </label>
+                <label class="field">
+                  <span>19h</span>
+                  <input type="text" inputmode="numeric" autocomplete="off" data-money name="h19" placeholder="0,00">
+                </label>
+                <label class="field">
+                  <span>19:30h</span>
+                  <input type="text" inputmode="numeric" autocomplete="off" data-money name="h1930" placeholder="0,00">
+                </label>
+              </div>
+
+              <div class="total-inline">
+                <span>Total de Reuniões</span>
+                <strong id="meetingTotalValue">R$ 0,00</strong>
+              </div>
+            </article>
+
+            <div class="button-row">
+              <button type="submit" class="btn primary" id="saveLaunchButton">Salvar Dia</button>
+              <button type="button" class="btn ghost" id="clearLaunchButton">Limpar</button>
+              <button type="button" class="btn ghost" id="restoreBackupButton">Restaurar Backup</button>
+              <button type="button" class="btn ghost hidden" id="shareBackupButton">Enviar Backup</button>
+              <button type="button" class="btn ghost" id="exportBackupButton">Exportar Backup</button>
+              <button type="button" class="btn ghost" id="importBackupButton">Importar Backup</button>
+              <button type="button" class="btn danger" id="deleteAllButton">Excluir Todos</button>
+            </div>
+
+            <p class="backup-status" id="backupStatus">Sem backup disponível ainda.</p>
+            <p class="backup-status" id="exportStatus">Nenhum backup foi guardado fora deste aparelho ainda.</p>
+            <input type="file" id="importBackupInput" accept=".json,.txt,application/json,text/plain" class="hidden">
+          </form>
+        </div>
+      </section>
+
+      <section class="tab-panel" data-tab="deposito" aria-labelledby="tabDeposito">
+        <div class="stack">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Depósito</p>
+              <h2>Depósito Inteligente</h2>
+            </div>
+            <span class="section-badge" id="depositReferenceLabel">Base semanal do dispositivo</span>
+          </div>
+
+          <div class="card-grid" id="depositCards"></div>
+
+          <article class="surface section-card">
+            <div class="section-head compact">
+              <div>
+                <h3>Histórico detalhado do mês atual</h3>
+                <p>Valores do mês atual com Depósito e DP Provisionado salvos no sistema.</p>
+              </div>
+              <span class="section-badge" id="depositMonthBadge">Mês atual</span>
+            </div>
+
+            <div class="deposit-month-summary">
+              <span>Total considerado no mês</span>
+              <strong id="depositMonthTotal">R$ 0,00</strong>
+            </div>
+
+            <div class="deposit-month-list" id="depositMonthHistory"></div>
+
+            <article class="empty-state hidden" id="depositMonthEmpty">
+              <strong>Nenhum depósito encontrado neste mês.</strong>
+              <p>Os lançamentos com Depósito ou DP Provisionado aparecerão aqui automaticamente.</p>
+            </article>
+          </article>
+
+          <article class="surface section-card">
+            <div class="section-head compact">
+              <div>
+                <h3>Histórico mensal e anual</h3>
+                <p>Os meses fechados continuam registrados aqui, com acumulado anual e projeção.</p>
+              </div>
+              <span class="section-badge" id="depositArchiveBadge">Acumulado anual</span>
+            </div>
+
+            <div class="deposit-archive-list" id="depositArchiveList"></div>
+
+            <article class="empty-state hidden" id="depositArchiveEmpty">
+              <strong>Nenhum histórico consolidado ainda.</strong>
+              <p>Assim que houver lançamentos com Depósito ou DP Provisionado, o consolidado mensal e anual aparecerá aqui.</p>
+            </article>
+          </article>
+        </div>
+      </section>
+
+      <section class="tab-panel" data-tab="historico" aria-labelledby="tabHistorico">
+        <div class="stack">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Histórico</p>
+              <h2>Lançamentos salvos</h2>
+            </div>
+            <span class="section-badge" id="historyCountBadge">0 itens</span>
+          </div>
+
+          <article class="surface section-card">
+            <div class="section-head compact">
+              <div>
+                <h3>Filtros</h3>
+                <p>Refine a listagem por igreja e data.</p>
+              </div>
+            </div>
+
+            <div class="field-grid field-grid-3">
+              <label class="field">
+                <span>Igreja</span>
+                <select id="historyChurchFilter">
+                  <option value="">Todas as Igrejas</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Data</span>
+                <input type="date" id="historyDateFilter">
+              </label>
+            </div>
+
+            <div class="button-row">
+              <button type="button" class="btn primary" id="applyHistoryFilterButton">Filtrar</button>
+              <button type="button" class="btn ghost" id="clearHistoryFilterButton">Limpar Filtro</button>
+            </div>
+          </article>
+
+          <div class="stack" id="historyList"></div>
+          <article class="empty-state surface hidden" id="historyEmpty">
+            <strong>Nenhum lançamento encontrado.</strong>
+            <p>Salve um lançamento ou ajuste os filtros para ver os registros nesta área.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="tab-panel" data-tab="total" aria-labelledby="tabTotal">
+        <div class="stack">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Total e Relatórios</p>
+              <h2>Relatórios mensais</h2>
+            </div>
+            <span class="section-badge" id="reportRangeBadge">Mês atual</span>
+          </div>
+
+          <article class="surface section-card">
+            <div class="section-head compact">
+              <div>
+                <h3>Seletores</h3>
+                <p>Escolha o mês e o ano para atualizar o relatório.</p>
+              </div>
+            </div>
+
+            <div class="field-grid field-grid-3">
+              <label class="field">
+                <span>Ano</span>
+                <select id="reportYearSelect"></select>
+              </label>
+              <label class="field">
+                <span>Mês</span>
+                <select id="reportMonthSelect"></select>
+              </label>
+            </div>
+
+            <div class="button-row">
+              <button type="button" class="btn primary" id="updateReportButton">Atualizar</button>
+              <button type="button" class="btn ghost" id="exportMonthCsvButton">Exportar planilha do mês (CSV)</button>
+            </div>
+          </article>
+
+          <article class="surface total-card total-card-month">
+            <span>Total do mês selecionado</span>
+            <strong id="monthTotalValue">R$ 0,00</strong>
+          </article>
+
+          <article class="surface section-card">
+            <div class="section-head compact">
+              <div>
+                <h3>Resumo por categoria</h3>
+                <p>Soma de cada tipo de movimentação no mês selecionado.</p>
+              </div>
+            </div>
+            <div id="monthBreakdown"></div>
+          </article>
+
+          <article class="surface section-card">
+            <div class="section-head compact">
+              <div>
+                <h3>Evolução Diária</h3>
+                <p>Gráfico de desempenho do mês selecionado.</p>
+              </div>
+            </div>
+            <div class="chart-shell">
+              <div class="chart-grid" id="dailyChart"></div>
+            </div>
+          </article>
+
+          <div class="report-grid">
+            <article class="surface section-card">
+              <div class="section-head compact">
+                <div>
+                  <h3>Dias do mês</h3>
+                  <p>Selecione um dia para ver o detalhe.</p>
+                </div>
+              </div>
+
+              <div class="stack" id="monthDaysList"></div>
+              <div class="empty-state hidden" id="monthDaysEmpty">
+                <strong>Nenhum dia com lançamento.</strong>
+                <p>O detalhamento será exibido quando houver registros no mês selecionado.</p>
+              </div>
+            </article>
+
+            <article class="surface section-card">
+              <div class="section-head compact">
+                <div>
+                  <h3>Detalhe do dia</h3>
+                  <p>Resumo dos lançamentos vinculados à data selecionada.</p>
+                </div>
+              </div>
+
+              <div id="dayDetail"></div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav surface" aria-label="Navegação por abas">
+      <button type="button" class="nav-button active" id="tabInicio" data-tab-btn="inicio">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 12 4l8.5 6.5"/><path d="M5.5 9v10.5h13V9"/><path d="M10 19.5v-5h4v5"/></svg></span>
+        <strong>Início</strong>
+      </button>
+      <button type="button" class="nav-button" id="tabLancamento" data-tab-btn="lancamento">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg></span>
+        <strong>Lançamento</strong>
+      </button>
+      <button type="button" class="nav-button" id="tabDeposito" data-tab-btn="deposito">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5 12 5l8.5 4.5"/><path d="M5 10v7.5M9.7 10v7.5M14.3 10v7.5M19 10v7.5"/><path d="M3.5 20h17"/></svg></span>
+        <strong>Depósito</strong>
+      </button>
+      <button type="button" class="nav-button" id="tabHistorico" data-tab-btn="historico">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4.5v4h4"/><path d="M12 8v4.2l2.8 1.8"/></svg></span>
+        <strong>Histórico</strong>
+      </button>
+      <button type="button" class="nav-button" id="tabTotal" data-tab-btn="total">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6.5" rx="1"/><rect x="10.5" y="6.5" width="3" height="11" rx="1"/><rect x="15.5" y="13.5" width="3" height="4" rx="1"/></svg></span>
+        <strong>Total</strong>
+      </button>
+    </nav>
+  </div>
 </body>
 </html>
+
+
+
+
+
+
